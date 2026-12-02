@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/ci.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.6.3">
+<link rel="stylesheet" href="../../docs.css?v=1.7.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -146,6 +146,74 @@
 <pre tabindex="0"><code>ultraman run --tag smoke --compare dev,stg --junit reports/compare.xml
 ultraman run --tag smoke --env stg --compare schema --junit reports/types.xml</code></pre>
 <p>Exit 1 means a difference (or a failed run), and 2 that nothing could be compared, so neither passes quietly. A runner has no terminal to ask about a compared step that writes: name the environments with <code>--allow-write dev,stg</code>, or compare only steps that read. <code>--yes</code> doesn&#39;t cover it. The JUnit file lists the paths that differ, not the values there. See <a href="compare.html">Compare</a>.</p>
+<h3 id="compare-recipe">After every deploy to staging <a class="self" href="#compare-recipe" aria-label="After every deploy to staging">#</a></h3>
+<p>A workflow that runs when a deploy to staging succeeds, compares staging with production and leaves the result on the deployed commit: which paths differ, with counts and status codes, never the bodies&#39; values. It also runs by hand.</p>
+<pre tabindex="0"><code>name: Compare staging with production
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  compare:
+    if: &gt;-
+      github.event_name == &#39;workflow_dispatch&#39; ||
+      (github.event.deployment_status.state == &#39;success&#39; &amp;&amp; github.event.deployment.environment == &#39;staging&#39;)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ultraman-app/run-action@v1
+        id: ultraman
+        env:
+          ULTRAMAN_SECRET_API_KEY: ${{ secrets.API_KEY }}
+        with:
+          args: --tag smoke --compare stg,prod
+          allow: |
+            api_key=https://staging.example.com
+            api_key=https://api.example.com
+      - name: Say which paths differ
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPORT: ${{ steps.ultraman.outputs.junit }}
+          OUTCOME: ${{ steps.ultraman.outcome }}
+        run: |
+          state=success; [ &quot;$OUTCOME&quot; = success ] || state=failure
+          if [ &quot;$state&quot; = success ]; then
+            text=&quot;No differences found.&quot;
+          elif [ -f &quot;$REPORT&quot; ]; then
+            cases=$(grep -cE &#39;&lt;(failure|error)&#39; &quot;$REPORT&quot; || true)
+            paths=$(grep -oE &#39;message=&quot;[^&quot;]*differs?: [^&quot;]*&quot;&#39; &quot;$REPORT&quot; | sed -E &#39;s/^message=&quot;//; s/&quot;$//&#39; | paste -sd &#39;;&#39; - || true)
+            text=&quot;Cases that failed: $cases. ${paths:-See the job.}&quot;
+          else
+            text=&quot;Ultraman didn&#39;t run. See the job.&quot;
+          fi
+          gh api &quot;repos/$GITHUB_REPOSITORY/statuses/$SHA&quot; -f state=&quot;$state&quot; -f context=ultraman/compare \
+            -f description=&quot;$(printf &#39;%s&#39; &quot;$text&quot; | cut -c1-140)&quot;</code></pre>
+<p>What each part does:</p>
+<ul>
+<li><strong>When:</strong> <code>deployment_status</code> with a success and the <code>staging</code> environment (use your deploy&#39;s environment name), or <code>workflow_dispatch</code>. Never use <code>pull_request_target</code> for this: it runs a pull request&#39;s code with your secrets. Use <code>deployment_status</code> only when the branches that deploy to staging are ones only your team can push to: the deployed commit&#39;s own workflow file runs, with your secrets, and its <code>allow</code> lines with it.</li>
+<li><strong>What is compared:</strong> <code>--tag smoke</code> picks the pipelines tagged <code>smoke</code> that have a <code>compare:</code> block, and <code>stg,prod</code> must be two files in <code>ultraman/envs/</code>. Compare a tag of steps that only read: a compared step that writes needs <code>--allow-write stg,prod</code> by name, and a smoke tag shouldn&#39;t change production&#39;s data.</li>
+<li><strong>The exit code:</strong> the action exits like the command. 1 (a difference, or a side&#39;s run failed) and 2 (nothing could be compared) both fail the job, so a quiet pass is never an empty comparison. The last step runs either way (<code>if: always()</code>).</li>
+<li><strong>The permissions:</strong> <code>statuses: write</code> lets the job set a commit status, which shows on the deployed commit and its pull request; <code>contents: read</code> is the checkout. Only the secrets the pipelines use are mapped onto <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>, and <code>allow</code> names where each may go.</li>
+<li><strong>What it says:</strong> the text is built from the JUnit file&#39;s failure lines (the count and up to 20 JSONPaths, see <a href="compare.html#junit">Compare</a>), cut to the 140 characters a status takes (<code>cut -c</code> counts bytes, so a multibyte character at the end can be split). If the report is missing because the action failed early, it says so. It never reads the run&#39;s log, <code>--verbose</code> output or a response.</li>
+</ul>
+<p>With one environment and an OpenAPI contract, compare the answers with their type instead and keep the last step as it is, with the secret mapping and the <code>allow:</code> line for staging&#39;s origin (see <a href="compare.html#type">Against a type</a>):</p>
+<pre tabindex="0"><code>      - uses: ultraman-app/run-action@v1
+        id: ultraman
+        env:
+          ULTRAMAN_SECRET_API_KEY: ${{ secrets.API_KEY }}
+        with:
+          args: --tag smoke --compare schema
+          env: staging
+          allow: api_key=https://staging.example.com</code></pre>
+<p><strong>What keeps you safe:</strong> the status lists paths, counts and status codes, never the bodies&#39; values. A path is a field&#39;s name, so a field a server names after a person (an email used as a key) shows as that name; what the fields hold never does. On a public repository the commit status and the job&#39;s log are public, and the log&#39;s compare table prints the real answers, with secrets hidden: there post only the count, or keep this workflow to a private repository. Ultraman hides the project&#39;s secrets in everything it writes, and the workflow gets only <code>contents: read</code> and <code>statuses: write</code>.</p>
 <h2 id="server-check">Check an MCP server in CI <a class="self" href="#server-check" aria-label="Check an MCP server in CI">#</a></h2>
 <p>A collection imported from an MCP server keeps the server&#39;s lists (its tools, resources and prompts) in the project. A job can list the server again and tell you what changed since, before a client finds out:</p>
 <pre tabindex="0"><code>ultraman run --collection my-server --server --env staging --junit reports/server.xml</code></pre>
@@ -209,6 +277,6 @@ ultraman:
 <nav class="pager"><a rel="prev" href="cli.html"><small>Previous</small><span>The terminal</span></a><a rel="next" href="team.html"><small>Next</small><span>Working as a team</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.6.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

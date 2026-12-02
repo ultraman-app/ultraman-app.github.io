@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.6.3">
+<link rel="stylesheet" href="../../docs.css?v=1.7.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -115,9 +115,9 @@
 <div class="table-wrap" tabindex="0"><table>
 <thead><tr><th scope="col">Veredicto</th><th scope="col">En pocas palabras</th><th scope="col">Más o menos cuándo</th></tr></thead>
 <tbody>
-<tr><td>Aguanta</td><td>la API pudo con la carga</td><td>falló menos del 1% de las iteraciones y la latencia no subió al aumentar los usuarios</td></tr>
+<tr><td>Aguanta</td><td>la API pudo con la carga</td><td>no fallaron más iteraciones que el umbral <code>errors</code> de la prueba (1% si no tiene) y la latencia no subió al aumentar los usuarios</td></tr>
 <tr><td>Encola</td><td>la API se volvió más lenta en lugar de fallar</td><td>el p95 del último quinto de la prueba es más de cinco veces el del primer quinto y al menos 50 ms mayor, y las requests por segundo dejaron de crecer con los usuarios; en una prueba de tasa de arribo, también cuando se descartó más del 1% de los arribos</td></tr>
-<tr><td>Rechaza</td><td>la API respondió con errores</td><td>falló más del 1% de las iteraciones; indica cuándo empezaron los errores y con cuántos usuarios</td></tr>
+<tr><td>Rechaza</td><td>la API respondió con errores</td><td>fallaron más iteraciones que el umbral <code>errors</code> de la prueba (1% si no tiene); indica cuándo empezaron los errores y con cuántos usuarios</td></tr>
 <tr><td>Rota</td><td>el problema es la pipeline o la dirección, no la carga</td><td>fallaron las 20 primeras iteraciones; &quot;El destino rechaza conexiones&quot; cuando no se puede llegar al servidor</td></tr>
 <tr><td>Muy pocas</td><td>no alcanza para sacar conclusiones</td><td>se ejecutaron menos de 20 iteraciones; aumenta el tiempo o los usuarios</td></tr>
 <tr><td>Al límite</td><td>el límite fue esta computadora, así que los números dicen poco de la API</td><td>el hilo, la memoria o las conexiones de Ultraman estaban al límite</td></tr>
@@ -133,6 +133,16 @@
 <li><strong>Exportar</strong> (en el encabezado del reporte) genera una página HTML autocontenida o archivos CSV.</li>
 </ul>
 <p><strong>GraphQL.</strong> Una respuesta con <code>errors</code> cuenta como request fallida, aunque llegue con un 200, y también con <code>responses: discard</code> (el body se lee para buscar errores y luego se descarta). Todas las operaciones van a la misma URL, pero el reporte es por paso: ponle a cada paso GraphQL el nombre de su operación y cada uno tendrá su propia fila.</p>
+<h2 id="load-logs">Los logs del servidor <a class="self" href="#load-logs" aria-label="Los logs del servidor">#</a></h2>
+<p>Cuando el entorno de la carga tiene una <a href="environments.html#logs">fuente de logs</a>, su reporte consulta esa fuente una vez, por las líneas que el servidor escribió mientras corría la carga. <strong>Logs del servidor</strong>, bajo el veredicto, dice cuántos errores y advertencias hubo, o que no hubo ninguno; el gráfico de pedidos fallidos (el de p95 cuando nada falló) suma una franja con los errores y las advertencias del servidor en los mismos segundos; y bajo los gráficos el reporte lista los mensajes que más se repiten y después las líneas, con las horas en el reloj de la carga (<code>+312.4 s</code> es el segundo que los gráficos llaman 312) y una búsqueda.</p>
+<ul>
+<li>Consulta cuando la carga termina, nunca mientras corre, y espera la demora propia del proveedor (Splunk y Datadog tardan unos 30 segundos en mostrar lo que escribe un servidor).</li>
+<li>Lee hasta 5.000 líneas, repartidas en toda la carga: cada décima parte trae sus primeras 500. Cuando una vino llena, los conteos dicen &quot;al menos&quot;.</li>
+<li>La consulta es la del entorno, en una caja que puedes editar. Una consulta que vino de los archivos del proyecto espera a que pulses <strong>Ejecutar</strong>.</li>
+<li>La búsqueda es texto simple, sin distinguir mayúsculas. Solo reduce las líneas que ya están aquí y no le pide nada al proveedor.</li>
+<li>&quot;Sin líneas&quot; no es &quot;sin errores&quot;: puede que el servidor no haya escrito ninguna que coincida con la consulta, o que el proveedor ya no las guarde.</li>
+<li>Abrir de nuevo el mismo reporte dentro de 30 minutos reutiliza la consulta.</li>
+</ul>
 <h2 id="idempotent">Respuestas que no deben cambiar <a class="self" href="#idempotent" aria-label="Respuestas que no deben cambiar">#</a></h2>
 <p>En las <strong>Opciones</strong> de una request, <strong>responde siempre lo mismo</strong> marca una request que debería dar siempre la misma respuesta (una página de producto, una consulta). Bajo carga, cada respuesta (status y body) se compara con la primera de esa misma request. Si alguna es distinta, esa iteración falla, y el reporte muestra cuántas veces pasó y las dos respuestas. <strong>Ignorar campos</strong> (<code>$.timestamp, $.meta.requestId</code>) deja fuera lo que cambia a propósito. En YAML es <code>idempotent: true</code> o <code>idempotent: { ignore: [$.timestamp] }</code>. Si una prueba descarta los bodies de las respuestas, no hay nada que comparar, y el reporte dice &quot;sin comparar&quot;.</p>
 <h2 id="load-streams">Streams bajo carga <a class="self" href="#load-streams" aria-label="Streams bajo carga">#</a></h2>
@@ -161,10 +171,11 @@
 <li><strong>Tú:</strong> los frenos mantienen o detienen usuarios cuando tu computadora está sobrecargada o le queda poca memoria, en lugar de dejar que se cuelgue.</li>
 <li><strong>Tu equipo:</strong> una prueba de carga nunca guarda un secreto; sus <code>inputs</code> no pueden llevar valores <code>secrets.</code> ni <code>env.</code>. Los reportes de <code>ultraman/loads/</code> se quedan en tu máquina. Consulta <a href="security.html#stored">dónde se guarda cada cosa</a>.</li>
 <li><strong>Quien sea dueño del servidor:</strong> una carga MCP es una carga como cualquier otra: el destino se muestra antes de empezar, y un usuario nunca mantiene más de 8 sesiones de servidores a la vez.</li>
+<li><strong>Quien guarda los logs:</strong> el reporte de una carga lee la fuente de logs del entorno una vez, con los mismos permisos que la pestaña Logs (el host, la credencial, la consulta). Las líneas quedan en memoria: nunca se escriben en el reporte, en el historial ni en un archivo. Se ocultan tus secretos y los valores que la propia carga obtuvo (los tokens de inicio de sesión de sus usuarios) mientras Ultraman aún los tiene; un reporte abierto más tarde, o de una carga corrida en la terminal, se oculta solo con los secretos de la bóveda, y lo dice.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Siguiente</small><span>Entornos y secretos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.6.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

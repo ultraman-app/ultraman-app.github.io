@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.6.3">
+<link rel="stylesheet" href="../../docs.css?v=1.7.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -115,9 +115,9 @@
 <div class="table-wrap" tabindex="0"><table>
 <thead><tr><th scope="col">Verdict</th><th scope="col">In plain words</th><th scope="col">Roughly when</th></tr></thead>
 <tbody>
-<tr><td>Holds</td><td>the API kept up</td><td>under 1% of the iterations failed and the latency didn&#39;t climb as users grew</td></tr>
+<tr><td>Holds</td><td>the API kept up</td><td>no more of the iterations failed than the test&#39;s <code>errors</code> threshold (1% when it has none) and the latency didn&#39;t climb as users grew</td></tr>
 <tr><td>Queues</td><td>the API got slower instead of failing</td><td>the p95 of the last fifth of the test is over five times the first fifth&#39;s and at least 50 ms more, and the requests per second stopped growing with the users; in an arrival-rate test, also when more than 1% of the arrivals were dropped</td></tr>
-<tr><td>Rejects</td><td>the API answered errors</td><td>more than 1% of the iterations failed; it says when the errors started and with how many users</td></tr>
+<tr><td>Rejects</td><td>the API answered errors</td><td>more of the iterations failed than the test&#39;s <code>errors</code> threshold (1% when it has none); it says when the errors started and with how many users</td></tr>
 <tr><td>Broken</td><td>the problem is the pipeline or the address, not the load</td><td>the first 20 iterations all failed; &quot;The target refuses connections&quot; when the server isn&#39;t reachable</td></tr>
 <tr><td>Too few</td><td>not enough to conclude</td><td>fewer than 20 iterations ran; raise the time or the users</td></tr>
 <tr><td>At its limit</td><td>this computer was the limit, so the numbers say little about the API</td><td>Ultraman&#39;s own thread, memory or connections were at their limit</td></tr>
@@ -133,6 +133,16 @@
 <li><strong>Export</strong> (in the report&#39;s header) writes a self-contained HTML page or CSV files.</li>
 </ul>
 <p><strong>GraphQL.</strong> An answer with <code>errors</code> is a failed request, even with a 200, and also with <code>responses: discard</code> (the body is read for its errors, then dropped). Every operation goes to the same URL, but the report is per step: name each GraphQL step after its operation and each gets its own row.</p>
+<h2 id="load-logs">The server&#39;s logs <a class="self" href="#load-logs" aria-label="The server&#39;s logs">#</a></h2>
+<p>When the load&#39;s environment has a <a href="environments.html#logs">log source</a>, its report looks that source up once, for the lines the server wrote while the load ran. <strong>Server logs</strong>, under the verdict, says how many errors and warnings there were, or that there were none; the failed-requests chart (the p95 chart when nothing failed) gets a strip of the server&#39;s errors and warnings along the same seconds; and under the charts the report lists the messages that repeat most, then the lines, with times on the load&#39;s clock (<code>+312.4 s</code> is the second the charts call 312) and a search.</p>
+<ul>
+<li>It looks after the load ends, never during it, and waits for the provider&#39;s own delay (Splunk and Datadog take about 30 seconds to show what a server writes).</li>
+<li>It reads up to 5,000 lines, spread over the whole load: each tenth of it brings its first 500. When one came back full, the counts say &quot;at least&quot;.</li>
+<li>The query is the environment&#39;s own, in a box you can edit. A query that came from the project&#39;s files waits until you press <strong>Run</strong>.</li>
+<li>The search is plain text, without case. It only narrows the lines already here and asks the provider nothing.</li>
+<li>&quot;No lines&quot; is not &quot;no errors&quot;: the server may have written none that match the query, or the provider may no longer keep them.</li>
+<li>Opening the same report again within 30 minutes reuses the look-up.</li>
+</ul>
 <h2 id="idempotent">Responses that must not change <a class="self" href="#idempotent" aria-label="Responses that must not change">#</a></h2>
 <p>In a request&#39;s <strong>Options</strong>, <strong>always answers the same</strong> marks a request that should give the same answer every time (a product page, a lookup). Under load each answer, status and body, is compared with the first one for the same request. A different one fails that iteration, and the report shows how many times and the two answers. <strong>Ignore fields</strong> (<code>$.timestamp, $.meta.requestId</code>) leaves out what changes on purpose. In YAML it is <code>idempotent: true</code> or <code>idempotent: { ignore: [$.timestamp] }</code>. When a test discards response bodies, there is nothing to compare, and the report says &quot;not compared&quot;.</p>
 <h2 id="load-streams">Streams under load <a class="self" href="#load-streams" aria-label="Streams under load">#</a></h2>
@@ -161,10 +171,11 @@
 <li><strong>You:</strong> brakes hold or stop users when your own computer is overloaded or low on memory, instead of freezing it.</li>
 <li><strong>Your team:</strong> a load test never holds a secret; its <code>inputs</code> can&#39;t carry <code>secrets.</code> or <code>env.</code> values. The reports in <code>ultraman/loads/</code> stay on your machine. See <a href="security.html#stored">where things are stored</a>.</li>
 <li><strong>Whoever owns the server:</strong> an MCP load is a load like any other: the target is shown before it starts, and a user never holds more than 8 servers&#39; sessions at once.</li>
+<li><strong>Whoever keeps the logs:</strong> a load&#39;s report reads the environment&#39;s log source once, with the same yeses as the Logs tab (the host, the credential, the query). The lines stay in memory: they are never written to the report, the history or a file. They are hidden for your secrets, and for the values the load itself obtained (its users&#39; sign-in tokens) while Ultraman still holds them; a report opened later, or from a load run in the terminal, is hidden with the vault&#39;s secrets only, and says so.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Previous</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Next</small><span>Environments and secrets</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.6.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
