@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -160,6 +160,11 @@
 <h2 id="history">Historial <a class="self" href="#history" aria-label="Historial">#</a></h2>
 <p>Cada envío queda en el <strong>Historial</strong> (junto a Colecciones): lo que se envió, la respuesta, el tiempo y los checks. Cada envío muestra el tiempo habitual de esa request (&quot;212 ms · suele tardar 180 ms&quot;) y se marca cuando es más lento. Puedes reabrir una entrada tal como se envió o compararla lado a lado con otra. El historial es personal: nunca se sincroniza.</p>
 <p>El historial tiene su propia pantalla: una tabla con lo más reciente primero, agrupada por día, en la que puedes buscar (un nombre, una URL o un status) y filtrar por método, status y entorno; la barra lateral la limita a una colección. El envío elegido se abre junto a la tabla, con lo que salió encima de lo que volvió (lado a lado en una pantalla ancha). <strong>Abrir como se envió</strong> lo devuelve a su pestaña; <strong>⋯</strong> borra el historial.</p>
+<h2 id="examples">Ejemplos <a class="self" href="#examples" aria-label="Ejemplos">#</a></h2>
+<p>Un ejemplo es una respuesta que guardas junto a su request: la request tal como la enviaste y lo que volvió, con un nombre (&quot;no encontrado&quot;, &quot;200 OK&quot;). Es un registro para leer y volver a enviar, no un check: nada lo ejecuta por sí solo.</p>
+<p>Para guardar uno, pulsa <strong>Guardar como ejemplo</strong> bajo una respuesta o en una entrada del Historial. El ejemplo nuevo aparece en el árbol bajo su request, con su status primero, y su nombre queda listo para escribir encima. Deja fuera las cookies y los encabezados de autorización, y oculta tus secretos como <code>[secret:x]</code>; el mensaje dice cuántos valores ocultó. El <strong>⋯</strong> del árbol lo renombra o lo borra.</p>
+<p>Un ejemplo se abre en su propia pestaña, con la parte de la request para editar y, donde va la respuesta, la <strong>Respuesta guardada</strong> (su Body y sus Headers). <strong>Enviar</strong> envía la request como está ahora, sin checks, y la respuesta pasa a <strong>Último envío</strong>; el selector de al lado va y vuelve. <strong>Reemplazar la respuesta guardada</strong> pregunta primero y luego guarda el último envío como respuesta del ejemplo. <strong>Guardar</strong> escribe la parte de la request, y el campo del nombre lo renombra. El envío de un ejemplo se marca <strong>ejemplo</strong> en el Historial y nunca cuenta como el último envío de la request.</p>
+<p>Los ejemplos viven en el archivo de la propia request (<code>examples:</code>), así que van a git y tu equipo los recibe con la request; mover o renombrar la request los mueve con ella.</p>
 <h2 id="drift">Deriva del contrato <a class="self" href="#drift" aria-label="Deriva del contrato">#</a></h2>
 <p>Después de un envío, si el envío anterior de la misma request también devolvió JSON, un aviso indica qué campos desaparecieron o cambiaron de tipo (<code>$.id: string → number</code>). <strong>Comparar</strong> abre los dos; <strong>Generar checks</strong> convierte la forma actual en checks. Un campo que la respuesta anterior no tenía no es un cambio: no muestra el aviso, y en la respuesta su línea dice <strong>nuevo desde el último envío</strong>.</p>
 <h2 id="contract">Contrato OpenAPI <a class="self" href="#contract" aria-label="Contrato OpenAPI">#</a></h2>
@@ -222,6 +227,7 @@
 <li><strong>Tú:</strong> el client secret de un inicio de sesión máquina a máquina va solo al endpoint de token de su emisor y pregunta antes, como cualquier secreto que va a un host nuevo. Un token de máquina nunca se guarda, nunca se muestra (se oculta como un secreto) y va solo al origen de su API, que también pregunta antes, una vez por origen. Un valor del entorno en los campos de OAuth 2 nunca es un secreto.</li>
 <li><strong>Tú:</strong> una redirección a otro origen no se lleva tus credenciales. Consulta <a href="security.html#redirects">redirecciones</a>.</li>
 <li><strong>Tú:</strong> en 2026-07-28, un argumento que una herramienta pide enviar como cabecera (<code>Mcp-Param-…</code>) va al mismo servidor que ya recibe ese valor en el cuerpo; lo que ves de ella (Enviado, el historial, un error que cite la cabecera) se arma con el valor oculto, así que un secreto nunca aparece ahí, ni siquiera codificado como texto. El esquema de la herramienta, que es del servidor, elige qué argumentos viajan como cabeceras, y los gateways y los registros de acceso suelen guardar las cabeceras: no pongas un secreto en un argumento marcado como cabecera de un servidor al que no le confiarías ese secreto.</li>
+<li><strong>Tu equipo:</strong> un ejemplo se comparte al sincronizar, así que guardar uno deja fuera las cookies y los encabezados de autorización y oculta los secretos y los valores que lee un auth, mostrados como <code>[secret:x]</code>. Revisa lo que guardas antes de sincronizar: una credencial que nada nombra y que no está en la bóveda no se puede reconocer. En un proyecto que usa secretos, guardar un ejemplo con la bóveda bloqueada se rechaza, porque esos secretos no se pueden ocultar.</li>
 <li><strong>Tu equipo:</strong> el historial es personal y nunca se sincroniza, así que las respuestas con datos reales se quedan en tu máquina. Consulta <a href="security.html#stored">dónde se guarda cada cosa</a>.</li>
 <li><strong>Tú:</strong> la URL de un contrato se pide igual que las requests de la colección: sus secretos piden el mismo sí, se rechaza en una carpeta que no marcaste como de confianza y los avisos citan la respuesta solo después de ocultar sus secretos. Un archivo de contrato solo se lee de <code>ultraman/files/</code>, nunca a través de un enlace. Consulta <a href="security.html#consent">consentimiento</a>.</li>
 <li><strong>Tú:</strong> las variables GraphQL son un body: un secreto en ellas pide el mismo sí que en cualquier otro lugar y se muestra como <code>[secret:x]</code>, y <strong>Cargar schema</strong> es un envío, con las mismas preguntas. Consulta <a href="security.html#consent">consentimiento</a>.</li>
@@ -236,6 +242,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Anterior</small><span>Seguridad y consentimiento</span></a><a rel="next" href="pipelines.html"><small>Siguiente</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

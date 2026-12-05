@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -117,12 +117,16 @@ ultraman run --collection shop --env staging</code></pre>
 <tr><td><code>--compare a,b</code></td><td>Runs the selection in environment <code>a</code>, then in <code>b</code>, and compares every request of a pipeline or collection you name (by its <code>compare:</code> block or, with none, by structure; <code>--all</code> and <code>--tag</code> compare only the blocks written); <code>--compare schema</code> checks one environment&#39;s answers against their type. See <a href="compare.html#cli">Compare</a>.</td></tr>
 <tr><td><code>--allow-write ENV</code></td><td>With <code>--compare</code>: says yes, for the environments named (<code>dev,stg</code>), to the steps that aren&#39;t a read. See <a href="compare.html#writes">Steps that write</a>.</td></tr>
 <tr><td><code>--local</code></td><td>Runs in this process even when the window has the project open. See <a href="cli.html#one-engine">One engine</a>.</td></tr>
+<tr><td><code>--logs</code></td><td>Under each failed request step, the server&#39;s log lines for it. Runs in this terminal, never in CI. See <a href="cli.html#logs">A failed step&#39;s server logs</a>.</td></tr>
 <tr><td><code>--yes</code></td><td>Answers yes to every question. Read <a href="cli.html#consent">Consent in the terminal</a> first.</td></tr>
 </tbody>
 </table></div>
 <p>Each run is saved in <code>ultraman/runs/</code>. Colors appear only in a terminal; <code>NO_COLOR</code> turns them off. Ctrl+C cancels the running step, runs the pipeline&#39;s <a href="pipelines.html#finally">`finally` cleanup</a> (up to a minute), saves the run, ends with <code>■ &lt;pipeline&gt; · stopped (Ctrl+C) at step N</code> and exits with 130; a second Ctrl+C stops waiting in the terminal (a run handed to the window&#39;s serve still finishes its cleanup there).</p>
 <p>Exit codes: <strong>0</strong> everything passed, <strong>1</strong> a step failed, <strong>2</strong> it never ran: a bad flag, a missing pipeline, input, environment or secret, an invalid pipeline, or nothing was sent because nobody said yes; <strong>130</strong> you pressed Ctrl+C (a run, a load, a sign-in or a password question it stopped). Ctrl+C at a yes/no question is a no: exit 2.</p>
 <p>A collection run (<code>--collection</code>) sends every request and reports each one. A request that fails doesn&#39;t stop the others, the checks of a failed request print <code>not checked: the request failed</code>, and a request that needs a value a failed login didn&#39;t make prints <code>not sent</code>. The last line counts the requests, <code>✗ collection shop · 2 of 7 requests failed</code> or <code>✓ collection shop · 7 requests · 44 ms</code>, and the exit code is 1 when any failed. <code>--bail</code> goes back to stopping at the first failure. See <a href="requests.html#collection-run">Running a collection</a>.</p>
+<h2 id="logs">A failed step&#39;s server logs <a class="self" href="#logs" aria-label="A failed step&#39;s server logs">#</a></h2>
+<p>With <code>--logs</code> and an environment that has a <a href="environments.html#logs">log source</a>, each request step that fails prints, under the run, what the server logged about it: up to 50 lines of 4 KB, hidden for your secrets first, with how many were left out (the first 5 failed steps of each pipeline; open the rest in the window). It works where the environment&#39;s logs id is a request header Ultraman adds and its request query uses <code>{{id}}</code>; elsewhere the step says why. Nothing is written to disk: not the saved run, the history or JUnit. With <code>--json</code> each step&#39;s lines are one <code>logs</code> event.</p>
+<p>The look-up happens in this terminal, so <code>--logs</code> runs the whole run here, as <code>--local</code> does: the window doesn&#39;t show it live. The vault opens only when a step failed. If you haven&#39;t said yes to the log source&#39;s host, its shape or its query on this computer, the terminal asks first, showing them as they will be sent; &quot;always&quot; is the same yes the window keeps, and <code>--yes</code> says yes this time without keeping it. Without a terminal, or in CI (a <code>CI</code> variable set, even with a pseudo-terminal), there are no server logs: one line says so, and the run and its exit code are as without <code>--logs</code>.</p>
 <h2 id="consent">Consent in the terminal <a class="self" href="#consent" aria-label="Consent in the terminal">#</a></h2>
 <p>Ultraman asks before it sends anything you haven&#39;t approved. In a terminal it asks when:</p>
 <ul>
@@ -180,6 +184,6 @@ ultraman run --collection shop --env staging</code></pre>
 <nav class="pager"><a rel="prev" href="mock.html"><small>Previous</small><span>Mock server</span></a><a rel="next" href="ci.html"><small>Next</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

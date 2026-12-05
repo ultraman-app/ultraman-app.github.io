@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -160,6 +160,11 @@
 <h2 id="history">History <a class="self" href="#history" aria-label="History">#</a></h2>
 <p>Every send lands in <strong>History</strong> (next to Collections): what was sent, the response, the time and the checks. Each send shows the usual time for that request (&quot;212 ms · usually 180 ms&quot;) and is marked when it&#39;s slower. An entry can be reopened as sent, or compared with another one side by side. The history is personal: never synced.</p>
 <p>History is a screen of its own: a table, newest first and by day, that you can search (a name, a URL or a status) and filter by method, status and environment; the sidebar narrows it to one collection. The chosen send opens beside the table, what went out over what came back (side by side on a wide screen). <strong>Open as sent</strong> puts it back in its tab; <strong>⋯</strong> clears the history.</p>
+<h2 id="examples">Examples <a class="self" href="#examples" aria-label="Examples">#</a></h2>
+<p>An example is an answer you keep next to its request: the request as you sent it and what came back, under a name (&quot;not found&quot;, &quot;200 OK&quot;). It is a record to read and to send again, not a check: nothing runs it by itself.</p>
+<p>To save one, press <strong>Save as example</strong> under a response, or in an entry of History. The new example appears in the tree under its request, with its status first, and its name is ready to type over. It leaves out cookies and authorization headers, and hides your secrets as <code>[secret:x]</code>; the message tells you how many values it hid. The tree&#39;s <strong>⋯</strong> renames or deletes it.</p>
+<p>An example opens in its own tab, with the request part to edit and, where the response goes, the <strong>Saved answer</strong> (its Body and its Headers). <strong>Send</strong> sends the request as it is now, without checks, and the answer switches to <strong>Last send</strong>; the switch beside it goes back and forth. <strong>Replace saved answer</strong> asks first, then keeps the last send as the example&#39;s answer. <strong>Save</strong> writes the request part, and the name field renames it. An example&#39;s send is marked <strong>example</strong> in History and never counts as the request&#39;s last send.</p>
+<p>Examples live in the request&#39;s own file (<code>examples:</code>), so they go to git and your team gets them with the request; moving or renaming the request moves them too.</p>
 <h2 id="drift">Contract drift <a class="self" href="#drift" aria-label="Contract drift">#</a></h2>
 <p>After a send, if the previous send of the same request returned JSON too, a banner says which fields disappeared or changed type (<code>$.id: string → number</code>). <strong>Compare</strong> opens both; <strong>Generate checks</strong> turns the current shape into checks. A field the previous answer didn&#39;t have is no change: it raises no banner, and in the response its line is marked <strong>new since the last send</strong>.</p>
 <h2 id="contract">OpenAPI contract <a class="self" href="#contract" aria-label="OpenAPI contract">#</a></h2>
@@ -222,6 +227,7 @@
 <li><strong>You:</strong> the client secret of a machine-to-machine sign-in goes only to its issuer&#39;s token endpoint and asks first, like any secret going to a new host. A machine token is never saved, never shown (it is hidden like a secret) and goes only to its API&#39;s origin, which asks first too, once per origin. An environment value in OAuth 2&#39;s fields is never a secret.</li>
 <li><strong>You:</strong> a redirect to another origin doesn&#39;t carry your credentials along. See <a href="security.html#redirects">redirects</a>.</li>
 <li><strong>You:</strong> in 2026-07-28, an argument a tool asks to send as a header (<code>Mcp-Param-…</code>) goes to the same server that already gets that value in the body; what you see of it (Sent, history, an error that quotes the header back) is built from the hidden value, so a secret never shows there, even encoded as text. The server&#39;s tool schema chooses which arguments travel as headers, and gateways and access logs often record headers: don&#39;t put a secret in a header-marked argument of a server you don&#39;t trust with it.</li>
+<li><strong>Your team:</strong> an example is shared when you sync, so saving one leaves out cookies and authorization headers and hides secrets and the values an auth reads, shown as <code>[secret:x]</code>. Check what you save before you sync: a credential that nothing names and that isn&#39;t in the vault can&#39;t be recognized. In a project that uses secrets, saving an example with the vault locked is refused, because those secrets can&#39;t be hidden.</li>
 <li><strong>Your team:</strong> the history is personal and never synced, so responses with real data stay on your machine. See <a href="security.html#stored">where things are stored</a>.</li>
 <li><strong>You:</strong> a contract URL is fetched like the collection&#39;s own requests: its secrets ask the same yes, it&#39;s refused in a folder you haven&#39;t trusted, and the warnings quote the answer only after its secrets are hidden. A contract file is read only from <code>ultraman/files/</code>, never through a link. See <a href="security.html#consent">consent</a>.</li>
 <li><strong>You:</strong> GraphQL variables are a body: a secret in them asks the same yes as anywhere and shows as <code>[secret:x]</code>, and <strong>Load schema</strong> is a send, with the same questions. See <a href="security.html#consent">consent</a>.</li>
@@ -236,6 +242,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Previous</small><span>Security and consent</span></a><a rel="next" href="pipelines.html"><small>Next</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/mock.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -77,6 +77,7 @@
 <p>O servidor mock responde às requests da sua API com respostas que você já gravou. Assim, um front end (ou um teste) continua funcionando enquanto a API real está fora do ar, lenta ou ainda nem existe. Ele funciona no seu computador, e ninguém mais tem acesso a ele, a não ser que você queira.</p>
 <h2 id="recordings">De onde vêm as respostas <a class="self" href="#recordings" aria-label="De onde vêm as respostas">#</a></h2>
 <p>Do <strong>Histórico</strong>: cada request que você enviou vira uma gravação. No <strong>Histórico</strong>, abra <strong>Servidor mock</strong>: ali aparecem as rotas que ele sabe responder (método e path, com os parâmetros de path) no ambiente escolhido.</p>
+<p>Uma request que você nunca enviou nesse ambiente responde com os seus <strong>exemplos</strong>, as respostas guardadas no arquivo da request e compartilhadas com a sua equipe: um colega que nunca a enviou também tem um mock. A rota dela leva a marca <strong>exemplo</strong>. Quando uma request tem uma gravação, os exemplos esperam: as respostas reais desta máquina vêm primeiro.</p>
 <h2 id="start">Iniciar <a class="self" href="#start" aria-label="Iniciar">#</a></h2>
 <p>Escolha uma porta e clique em <strong>Iniciar</strong> (a padrão é 4300). Ele só responde nesta máquina e só inicia numa <a href="security.html#trusted-folders">pasta confiável</a> (o terminal pergunta).</p>
 <ul>
@@ -89,8 +90,10 @@
 <ol>
 <li>mesmo método, path e query (a ordem dos parâmetros da query não importa);</li>
 <li>mesmo método e path, com qualquer query;</li>
-<li>o modelo de path da request: <code>/users/:userId/orders</code> responde a <code>/users/u_bob/orders</code> com a gravação de <code>u_ana</code>.</li>
+<li>o modelo de path da request: <code>/users/:userId/orders</code> responde a <code>/users/u_bob/orders</code> com a gravação de <code>u_ana</code>;</li>
+<li>os exemplos de uma request, pelo path do exemplo: <code>:param</code> e qualquer parte <code>{{…}}</code> batem com qualquer segmento, a query é ignorada e o path pode vir depois de um prefixo como <code>/v1</code> (<code>{{env.api}}/orders/:id</code> responde a <code>/v1/orders/42</code>).</li>
 </ol>
+<p>Uma rota de exemplos responde com o primeiro exemplo de status 2xx (ou com o primeiro); dá para fixar outro, ou escolher <strong>Em ordem</strong> para passar por eles na ordem do arquivo. A resposta tem o status, os headers e o body do exemplo, sem atraso, e os headers <code>x-ultraman-mock</code> (a request) e <code>x-ultraman-example</code> (o nome do exemplo). Um exemplo salvo ou apagado entra em no máximo 2 segundos.</p>
 <p>Se nada bater, o mock responde <code>404</code> com a lista das rotas conhecidas. Se a rota tem várias gravações, responde a mais nova, a não ser que você fixe uma ou escolha <strong>Em ordem</strong>. Só as gravações do ambiente escolhido são servidas, e um envio novo entra sem precisar reiniciar. Cada resposta traz headers <code>x-ultraman-mock</code> dizendo de qual gravação ela veio; uma resposta grande demais ou binária sai cortada ou vazia, com um header avisando. Cookies e tokens que a API real definiu são servidos do jeito que foram gravados.</p>
 <h2 id="cli">Pelo terminal <a class="self" href="#cli" aria-label="Pelo terminal">#</a></h2>
 <p><code>ultraman mock --env local --port 4300</code> inicia o mesmo servidor sem a janela; <code>--proxy &lt;url&gt;</code> encaminha o resto.</p>
@@ -99,12 +102,14 @@
 <ul>
 <li><strong>Você:</strong> o mock escuta só em <code>127.0.0.1</code> e só responde a requests cujo host é esta máquina. Uma página web de outro site recebe uma recusa, então um site que você visita não consegue ler as suas gravações nem chegar a uma API pelo <code>--proxy</code>.</li>
 <li><strong>Você:</strong> o <code>--proxy</code> só encaminha para o endereço que você informar e não acrescenta credenciais por conta própria.</li>
+<li><strong>Você:</strong> toda resposta do mock leva <code>Content-Security-Policy: sandbox</code>: uma página que ele sirva, gravada ou de um exemplo, não consegue ler as suas gravações.</li>
+<li><strong>Sua equipe:</strong> um exemplo vem do projeto, então a resposta de um colega guarda só os headers que descrevem o body (<code>content-type</code>, cache, <code>x-…</code>): ela não consegue redirecionar o seu navegador nem apagar os dados dele.</li>
 <li><strong>Sua equipe:</strong> as gravações vêm do seu histórico pessoal, que nunca é sincronizado. Os segredos ali já aparecem ocultos como <code>[secret:x]</code>. Veja <a href="security.html#stored">onde as coisas ficam guardadas</a> e <a href="security.html#local-server">o servidor local</a>.</li>
 <li><strong>Você:</strong> o <code>--expose</code> é uma escolha deliberada, feita no terminal e com aviso. Veja <a href="security.html#limits">os limites</a>.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="importing.html"><small>Anterior</small><span>Importar</span></a><a rel="next" href="cli.html"><small>Seguinte</small><span>O terminal</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

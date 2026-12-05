@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://ultraman-app.github.io/docs/en/reference.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -319,7 +319,16 @@ checks:                           # extract / assert about this same request: no
                                   # output schema wrote (Update from the server)
   - extract: user_id
     path: $.id
-notes: free text</code></pre>
+notes: free text
+examples:                         # optional, last: named examples of this request (at most 50); save_example writes one from a history entry
+  - example: not found            # its name: 1 to 100 characters, unique in this request
+    method: GET                   # the request as it was sent: any key of a request (`request:` aside), a whole snapshot; `from`, `compare` and `idempotent` aren&#39;t kept
+    path: /me
+    response:                     # what came back
+      status: 404                 # an integer, 100 to 599
+      headers: { content-type: application/json }   # lowercase names; never authorization, proxy-authorization, cookie, set-cookie, set-cookie2 or mcp-session-id
+      json: { error: not found }  # or `body:` as text: one of the two, at most 256 KB</code></pre>
+<p><code>save_request</code> with a YAML that has no <code>examples:</code> keeps the file&#39;s. <code>send_saved_request</code> with <code>example: &lt;name&gt;</code> sends that example&#39;s request, without the checks. A stream request (<code>websocket</code>, <code>sse</code> or a GraphQL subscription) keeps no examples.</p>
 <p>A stream is a request file whose first key is <code>websocket</code> or <code>sse</code> instead of <code>request</code> (<code>save_request</code> takes it the same way, and <code>send_saved_request</code> and <strong>Run collection</strong> play it):</p>
 <pre tabindex="0"><code>websocket: live
 path: /live
@@ -377,6 +386,6 @@ apdex: { satisfied: 300ms, tolerating: 1200ms }   # or apdex: true</code></pre>
 <nav class="pager"><a rel="prev" href="security-history.html"><small>Previous</small><span>Security history</span></a><span></span></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

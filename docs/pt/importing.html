@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/importing.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -79,7 +79,7 @@
 <p><strong>Importar › Importar um arquivo ou pasta…</strong> (ou <strong>Importar uma pasta…</strong> para uma coleção do Bruno), ou soltar arquivos ou uma pasta na área de Requests, reconhece o formato pelos próprios arquivos: Postman, Insomnia, Bruno, OpenAPI, JMeter, Artillery ou uma gravação do navegador. Arquivos de formatos diferentes num mesmo envio são recusados, dizendo com o que cada um se parece, e também uma pasta com uma coleção do Bruno e uma exportação de outra ferramenta ao lado. O menu por formato continua lá se você preferir dizer.</p>
 <p>Toda importação mostra primeiro uma <strong>prévia</strong>: cada coleção como <strong>Nova coleção</strong> ou <strong>Atualiza &lt;nome&gt;</strong>, o que é novo, o que mudou, o que o arquivo não traz mais, os ambientes e os nomes (nunca os valores) do que vai para o cofre. Nada é escrito até você escolher <strong>Importar</strong> (ou <strong>Atualizar</strong>). Um arquivo OpenAPI cuja coleção já existe abre <a href="importing.html#openapi-update">Atualizar a partir da spec</a>. Quando nada dos arquivos pode ser importado (não são a exportação da ferramenta, ou passam de um limite), a prévia diz por quê.</p>
 <h2 id="postman">Do Postman <a class="self" href="#postman" aria-label="Do Postman">#</a></h2>
-<p><strong>Importar › Postman</strong> aceita coleções (v2.0, v2.1), ambientes e globals exportados do Postman. Pastas, requests, bodies (os de GraphQL com a query e as variáveis), auth (bearer, basic, API key), variáveis e descrições entram como estavam. Os segredos dos ambientes vão para o cofre, nunca para um arquivo. Os scripts de teste comuns (status, equals, includes, tempo de resposta, <code>pm.environment.set</code>) viram checks; o resto fica nas <strong>Notas</strong> da request.</p>
+<p><strong>Importar › Postman</strong> aceita coleções (v2.0, v2.1), ambientes e globals exportados do Postman. Pastas, requests, bodies (os de GraphQL com a query e as variáveis), auth (bearer, basic, API key), variáveis e descrições entram como estavam. Os segredos dos ambientes vão para o cofre, nunca para um arquivo. Os scripts de teste comuns (status, equals, includes, tempo de resposta, <code>pm.environment.set</code>) viram checks; o resto fica nas <strong>Notas</strong> da request. As respostas que o Postman salvou numa request entram como exemplos dessa request (cada um com a request a que respondeu, o status, os headers e o body). Um header de cookie ou de autorização fica de fora da resposta salva; na parte da request esses headers ficam, com o valor como <code>{{secrets.nome}}</code>. Um valor que a importação reconhece como credencial (um segredo, o valor de uma variável que uma auth lê, um token numa resposta salva) é ocultado na resposta como <code>[secret:nome]</code>; um exemplo cuja resposta tem um segredo dentro de um texto mais longo fica de fora e é citado no resumo. Passando de 50 exemplos numa request, ou de uma resposta com mais de 256 KB, o resto fica nas <strong>Notas</strong>. Importar de novo atualiza os exemplos de uma request como os outros campos: os seus são mantidos se você os mudou.</p>
 <h2 id="openapi">Do OpenAPI <a class="self" href="#openapi" aria-label="Do OpenAPI">#</a></h2>
 <p><strong>Importar › OpenAPI</strong> aceita um documento OpenAPI 3 (JSON ou YAML) e cria uma coleção: uma request por operação, com bodies de exemplo e checks de contrato (status e formato da resposta).</p>
 <h2 id="openapi-update">Atualizar a partir de uma spec mais nova <a class="self" href="#openapi-update" aria-label="Atualizar a partir de uma spec mais nova">#</a></h2>
@@ -149,6 +149,7 @@
 <ul>
 <li><strong>Você:</strong> importar não envia nada e não executa nada; a primeira request só sai quando você a envia ou executa, com o sim de sempre para qualquer segredo. Veja <a href="security.html#consent">consentimento</a>.</li>
 <li><strong>Você e sua equipe:</strong> os valores secretos de um ambiente do Postman vão para o cofre, nunca para um arquivo do projeto. Num HAR, os valores que batem com o seu cofre viram <code>{{secrets.x}}</code>; leia a proposta antes de salvar, porque uma gravação pode ter senhas que você nunca guardou. Veja <a href="security.html#vault">o cofre</a>.</li>
+<li><strong>Você e sua equipe:</strong> as respostas salvas numa coleção do Postman entram como exemplos, que viajam pelo git com a request. Um header de cookie ou de autorização nunca é guardado numa resposta salva (na parte da request ele lê <code>{{secrets.nome}}</code>), e um valor que a importação reconhece como credencial é ocultado na resposta como <code>[secret:nome]</code>; o resumo conta os lugares em que ocultou algo, nunca os valores. Ela não reconhece todas as credenciais (um token que nenhuma auth lê e que não está no cofre pode passar): leia os exemplos antes de sincronizar.</li>
 <li><strong>Você:</strong> Atualizar a partir de uma spec OpenAPI só grava dentro da pasta daquela coleção e nunca apaga uma request nem o histórico dela; se houver uma request aberta com mudanças não salvas, ela é apontada antes de você aplicar.</li>
 <li><strong>Você:</strong> uma pipeline que veio de fora continua sem poder ler um segredo num check nem enviar, sem perguntar, um arquivo de fora de <code>ultraman/files/</code>. Veja <a href="security.html#files">arquivos</a>.</li>
 <li><strong>Você:</strong> importar de um servidor MCP envia só o necessário para ler as listas, nunca chama uma ferramenta, e o plano mostra quais ferramentas alteram dados antes de você criar qualquer coisa. A descrição de uma ferramenta é texto, não uma instrução. Veja <a href="security.html#consent">consentimento</a>.</li>
@@ -160,6 +161,6 @@
 <nav class="pager"><a rel="prev" href="compare.html"><small>Anterior</small><span>Comparar dois ambientes</span></a><a rel="next" href="mock.html"><small>Seguinte</small><span>Servidor mock</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

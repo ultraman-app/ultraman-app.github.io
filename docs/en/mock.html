@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/mock.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -77,6 +77,7 @@
 <p>The mock server answers your API&#39;s requests with responses you already recorded, so a front end (or a test) can work while the real API is down, slow or not built yet. It runs on your computer and nobody else can reach it unless you choose.</p>
 <h2 id="recordings">Where it gets its answers <a class="self" href="#recordings" aria-label="Where it gets its answers">#</a></h2>
 <p>From the <strong>History</strong>: every request you sent is a recording. In <strong>History</strong>, open <strong>Mock server</strong>: it lists the routes it can answer (method and path, with path parameters) for the chosen environment.</p>
+<p>A request you never sent in that environment answers from its <strong>examples</strong>, the answers saved in the request&#39;s file and shared with your team: a teammate who never sent it still gets a mock. Its route is marked <strong>example</strong>. Where a request has a recording, its examples wait: this machine&#39;s real answers come first.</p>
 <h2 id="start">Start it <a class="self" href="#start" aria-label="Start it">#</a></h2>
 <p>Choose a port and <strong>Start</strong> (4300 by default). It answers only on this machine, and only starts in a <a href="security.html#trusted-folders">trusted folder</a> (the terminal asks).</p>
 <ul>
@@ -89,8 +90,10 @@
 <ol>
 <li>the same method, path and query (the order of the query parameters doesn&#39;t matter);</li>
 <li>the same method and path, any query;</li>
-<li>the request&#39;s path template: <code>/users/:userId/orders</code> answers <code>/users/u_bob/orders</code> with the recording of <code>u_ana</code>.</li>
+<li>the request&#39;s path template: <code>/users/:userId/orders</code> answers <code>/users/u_bob/orders</code> with the recording of <code>u_ana</code>;</li>
+<li>a request&#39;s examples, by the example&#39;s path: <code>:param</code> and any <code>{{…}}</code> part match any segment, the query is ignored, and the path may follow a prefix such as <code>/v1</code> (<code>{{env.api}}/orders/:id</code> answers <code>/v1/orders/42</code>).</li>
 </ol>
+<p>An example route answers with its first example whose status is 2xx (or its first one); pin another, or choose <strong>In order</strong> to go through them in the file&#39;s order. Its answer has the example&#39;s status, headers and body, no delay, and the headers <code>x-ultraman-mock</code> (the request) and <code>x-ultraman-example</code> (the example&#39;s name). A saved or deleted example is picked up within 2 seconds.</p>
 <p>With no match, the mock answers <code>404</code> with the known routes. If a route has several recordings, the newest answers, unless you pin one or choose <strong>In order</strong>. Only the chosen environment&#39;s recordings are served, and a new send is picked up without restarting. Each answer carries <code>x-ultraman-mock</code> headers that say which recording it was, and a response too big or binary is cut or empty, with a header that says so. Cookies and tokens that the real API set are served as recorded.</p>
 <h2 id="cli">From the terminal <a class="self" href="#cli" aria-label="From the terminal">#</a></h2>
 <p><code>ultraman mock --env local --port 4300</code> starts the same server without the window; <code>--proxy &lt;url&gt;</code> forwards the rest.</p>
@@ -99,12 +102,14 @@
 <ul>
 <li><strong>You:</strong> the mock listens on <code>127.0.0.1</code> only and answers only requests that name this machine. A web page from another site gets a refusal, so a site you visit can&#39;t read your recordings or reach an API through <code>--proxy</code>.</li>
 <li><strong>You:</strong> <code>--proxy</code> forwards only to the address you give, and adds no credentials of its own.</li>
+<li><strong>You:</strong> every answer the mock serves carries <code>Content-Security-Policy: sandbox</code>: a page it serves, recorded or from an example, can&#39;t read your recordings.</li>
+<li><strong>Your team:</strong> an example comes from the project, so a teammate&#39;s answer keeps only the headers that describe its body (<code>content-type</code>, caching, <code>x-…</code>): it can&#39;t redirect your browser or clear its data.</li>
 <li><strong>Your team:</strong> recordings come from your personal history, which is never synced. Secrets in it are already hidden as <code>[secret:x]</code>. See <a href="security.html#stored">where things are stored</a> and <a href="security.html#local-server">the local server</a>.</li>
 <li><strong>You:</strong> <code>--expose</code> is a deliberate, warned choice in the terminal. See <a href="security.html#limits">the limits</a>.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="importing.html"><small>Previous</small><span>Importing</span></a><a rel="next" href="cli.html"><small>Next</small><span>The terminal</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -117,12 +117,16 @@ ultraman run --collection shop --env staging</code></pre>
 <tr><td><code>--compare a,b</code></td><td>Executa a seleção no ambiente <code>a</code> e depois no <code>b</code>, e compara cada request de uma pipeline ou coleção que você nomeia (pelo bloco <code>compare:</code> dela ou, sem ele, por estrutura; <code>--all</code> e <code>--tag</code> comparam só os blocos escritos); <code>--compare schema</code> confere as respostas de um ambiente com o tipo delas. Veja <a href="compare.html#cli">Comparar</a>.</td></tr>
 <tr><td><code>--allow-write ENV</code></td><td>Com <code>--compare</code>: diz sim, para os ambientes informados (<code>dev,stg</code>), aos passos que não são uma leitura. Veja <a href="compare.html#writes">Passos que escrevem</a>.</td></tr>
 <tr><td><code>--local</code></td><td>Executa neste processo mesmo com o projeto aberto na janela. Veja <a href="cli.html#one-engine">Um só motor</a>.</td></tr>
+<tr><td><code>--logs</code></td><td>Abaixo de cada passo de request que falha, as linhas de log do servidor para esse passo. Roda neste terminal, nunca no CI. Veja <a href="cli.html#logs">Os logs do servidor de um passo que falha</a>.</td></tr>
 <tr><td><code>--yes</code></td><td>Responde sim a todas as perguntas. Leia antes <a href="cli.html#consent">Consentimento no terminal</a>.</td></tr>
 </tbody>
 </table></div>
 <p>Cada execução fica salva em <code>ultraman/runs/</code>. As cores só aparecem num terminal; <code>NO_COLOR</code> desliga as cores. Ctrl+C cancela o passo em andamento, roda a <a href="pipelines.html#finally">limpeza `finally`</a> da pipeline (até um minuto), salva a execução, termina com <code>■ &lt;pipeline&gt; · stopped (Ctrl+C) at step N</code> e sai com 130; um segundo Ctrl+C para de esperar no terminal (uma execução entregue ao serve da janela termina sua limpeza lá).</p>
 <p>Códigos de saída: <strong>0</strong> tudo passou; <strong>1</strong> um passo falhou; <strong>2</strong> nem chegou a executar: uma flag errada, falta de pipeline, input, ambiente ou segredo, uma pipeline inválida, ou nada foi enviado porque ninguém disse sim; <strong>130</strong> você apertou Ctrl+C (interrompeu uma execução, uma carga, um login ou a pergunta de uma senha). Ctrl+C numa pergunta de sim ou não é um não: exit 2.</p>
 <p>Uma execução de coleção (<code>--collection</code>) envia todas as requests e relata cada uma. Uma request que falha não interrompe as outras, os checks de uma request que falhou imprimem <code>not checked: the request failed</code>, e uma request que precisa de um valor que um login com falha não produziu imprime <code>not sent</code>. A última linha conta as requests, <code>✗ collection shop · 2 of 7 requests failed</code> ou <code>✓ collection shop · 7 requests · 44 ms</code>, e o código de saída é 1 se alguma falhou. <code>--bail</code> volta a parar na primeira falha. Veja <a href="requests.html#collection-run">Executar uma coleção</a>.</p>
+<h2 id="logs">Os logs do servidor de um passo que falha <a class="self" href="#logs" aria-label="Os logs do servidor de um passo que falha">#</a></h2>
+<p>Com <code>--logs</code> e um ambiente que tem uma <a href="environments.html#logs">fonte de logs</a>, cada passo de request que falha mostra, abaixo da execução, o que o servidor registrou sobre ele: até 50 linhas de 4 KB, com seus segredos escondidos antes, e quantas ficaram de fora (os 5 primeiros passos que falham de cada pipeline; o resto se abre na janela). Funciona onde o id de logs do ambiente é um header que o Ultraman adiciona e a query de request usa <code>{{id}}</code>; nos outros casos o passo diz por quê. Nada é escrito em disco: nem a execução salva, nem o histórico, nem o JUnit. Com <code>--json</code>, as linhas de cada passo são um evento <code>logs</code>.</p>
+<p>A busca acontece neste terminal, então <code>--logs</code> executa a execução inteira aqui, como <code>--local</code>: a janela não a mostra ao vivo. O cofre abre só se um passo falhou. Se você não disse sim ao host da fonte de logs, ao formato dela ou à query neste computador, o terminal pergunta antes e mostra tudo como será enviado; &quot;sempre&quot; é o mesmo sim que a janela guarda, e <code>--yes</code> diz sim desta vez sem guardar. Sem terminal, ou no CI (com uma variável <code>CI</code> definida, mesmo com um pseudo-terminal), não há logs do servidor: uma linha diz isso, e a execução e o código de saída são os mesmos que sem <code>--logs</code>.</p>
 <h2 id="consent">Consentimento no terminal <a class="self" href="#consent" aria-label="Consentimento no terminal">#</a></h2>
 <p>O Ultraman pergunta antes de enviar qualquer coisa que você ainda não aprovou. No terminal, ele pergunta quando:</p>
 <ul>
@@ -180,6 +184,6 @@ ultraman run --collection shop --env staging</code></pre>
 <nav class="pager"><a rel="prev" href="mock.html"><small>Anterior</small><span>Servidor mock</span></a><a rel="next" href="ci.html"><small>Seguinte</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

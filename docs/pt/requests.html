@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -160,6 +160,11 @@
 <h2 id="history">Histórico <a class="self" href="#history" aria-label="Histórico">#</a></h2>
 <p>Todo envio vai para o <strong>Histórico</strong> (ao lado de <strong>Coleções</strong>): o que foi enviado, a resposta, o tempo e os checks. Cada envio mostra o tempo habitual daquela request (&quot;212 ms · costuma levar 180 ms&quot;) e ganha uma marca quando está mais lento. Dá para reabrir uma entrada como foi enviada ou compará-la lado a lado com outra. O histórico é pessoal: nunca é sincronizado.</p>
 <p>O histórico tem uma tela só dele: uma tabela, do mais novo para o mais antigo e agrupada por dia, onde você busca (por nome, URL ou status) e filtra por método, status e ambiente; a barra lateral restringe a tabela a uma coleção. O envio escolhido abre ao lado da tabela, com o que saiu em cima do que voltou (lado a lado numa tela larga). <strong>Abrir como foi enviada</strong> devolve o envio à aba dele; <strong>⋯</strong> limpa o histórico.</p>
+<h2 id="examples">Exemplos <a class="self" href="#examples" aria-label="Exemplos">#</a></h2>
+<p>Um exemplo é uma resposta que você guarda junto da request dela: a request como você a enviou e o que voltou, com um nome (&quot;não encontrado&quot;, &quot;200 OK&quot;). É um registro para ler e enviar de novo, não um check: nada o executa sozinho.</p>
+<p>Para guardar um, aperte <strong>Salvar como exemplo</strong> sob uma resposta ou numa entrada do Histórico. O exemplo novo aparece na árvore sob a request, com o status primeiro, e o nome fica pronto para você digitar por cima. Ele deixa de fora cookies e cabeçalhos de autorização e oculta seus segredos como <code>[secret:x]</code>; a mensagem diz quantos valores ocultou. O <strong>⋯</strong> da árvore renomeia ou apaga.</p>
+<p>Um exemplo abre na própria aba, com a parte da request para editar e, onde vai a resposta, a <strong>Resposta salva</strong> (o Body e os Headers dela). <strong>Enviar</strong> envia a request como está agora, sem checks, e a resposta passa para <strong>Último envio</strong>; o seletor ao lado vai e volta. <strong>Substituir a resposta salva</strong> pergunta antes e depois guarda o último envio como resposta do exemplo. <strong>Salvar</strong> grava a parte da request, e o campo do nome a renomeia. O envio de um exemplo é marcado como <strong>exemplo</strong> no Histórico e nunca conta como o último envio da request.</p>
+<p>Os exemplos moram no arquivo da própria request (<code>examples:</code>), então vão para o git e sua equipe os recebe com a request; mover ou renomear a request os leva junto.</p>
 <h2 id="drift">Mudanças de contrato <a class="self" href="#drift" aria-label="Mudanças de contrato">#</a></h2>
 <p>Depois de um envio, se o envio anterior da mesma request também devolveu JSON, um aviso mostra quais campos sumiram ou mudaram de tipo (<code>$.id: string → number</code>). <strong>Comparar</strong> abre os dois; <strong>Gerar checks</strong> transforma o formato atual em checks. Um campo que a resposta anterior não tinha não é uma mudança: não mostra o aviso, e na resposta a linha dele diz <strong>novo desde o último envio</strong>.</p>
 <h2 id="contract">Contrato OpenAPI <a class="self" href="#contract" aria-label="Contrato OpenAPI">#</a></h2>
@@ -222,6 +227,7 @@
 <li><strong>Você:</strong> o client secret de um login máquina a máquina vai só para o endpoint de token do seu emissor e pergunta antes, como qualquer segredo indo para um host novo. Um token de máquina nunca é salvo, nunca é mostrado (é escondido como um segredo) e vai só para a origem da sua API, que também pergunta antes, uma vez por origem. Um valor do ambiente nos campos de OAuth 2 nunca é um segredo.</li>
 <li><strong>Você:</strong> um redirect para outra origem não leva as suas credenciais junto. Veja <a href="security.html#redirects">redirects</a>.</li>
 <li><strong>Você:</strong> em 2026-07-28, um argumento que uma ferramenta pede para enviar como cabeçalho (<code>Mcp-Param-…</code>) vai ao mesmo servidor que já recebe esse valor no corpo; o que você vê dele (Enviado, o histórico, um erro que cite o cabeçalho) é montado com o valor oculto, então um segredo nunca aparece ali, nem mesmo codificado como texto. O esquema da ferramenta, que é do servidor, escolhe quais argumentos viajam como cabeçalhos, e gateways e logs de acesso costumam registrar cabeçalhos: não coloque um segredo num argumento marcado como cabeçalho de um servidor a quem você não confiaria esse segredo.</li>
+<li><strong>Sua equipe:</strong> um exemplo é compartilhado ao sincronizar, então salvar um deixa de fora cookies e cabeçalhos de autorização e oculta os segredos e os valores que um auth lê, mostrados como <code>[secret:x]</code>. Confira o que você salva antes de sincronizar: uma credencial que nada nomeia e que não está no cofre não pode ser reconhecida. Em um projeto que usa segredos, salvar um exemplo com o cofre bloqueado é recusado, porque esses segredos não podem ser ocultados.</li>
 <li><strong>Sua equipe:</strong> o histórico é pessoal e nunca é sincronizado, então respostas com dados reais ficam na sua máquina. Veja <a href="security.html#stored">onde as coisas ficam guardadas</a>.</li>
 <li><strong>Você:</strong> a URL de um contrato é buscada como as próprias requests da coleção: os segredos dela pedem o mesmo sim, ela é recusada numa pasta em que você não confiou, e os avisos só citam a resposta depois que os segredos foram ocultados. Um arquivo de contrato só é lido de <code>ultraman/files/</code>, nunca através de um link. Veja <a href="security.html#consent">consentimento</a>.</li>
 <li><strong>Você:</strong> as variáveis GraphQL são um body: um segredo nelas pede o mesmo sim de qualquer outro lugar e aparece como <code>[secret:x]</code>, e <strong>Carregar schema</strong> é um envio, com as mesmas perguntas. Veja <a href="security.html#consent">consentimento</a>.</li>
@@ -236,6 +242,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Anterior</small><span>Segurança e consentimento</span></a><a rel="next" href="pipelines.html"><small>Seguinte</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

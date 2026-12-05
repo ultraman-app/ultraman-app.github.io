@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/importing.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.0">
+<link rel="stylesheet" href="../../docs.css?v=1.7.1">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -79,7 +79,7 @@
 <p><strong>Import › Import a file or folder…</strong> (or <strong>Import a folder…</strong> for a Bruno collection), or dropping files or a folder on the Requests area, works out the format from the files themselves: Postman, Insomnia, Bruno, OpenAPI, JMeter, Artillery or a browser recording. Files of different formats in one drop are refused, naming what each one looks like, and so is a folder with a Bruno collection and another tool&#39;s export beside it. The menu by format is still there when you&#39;d rather say it yourself.</p>
 <p>Every import shows a <strong>preview</strong> first: each collection as <strong>New collection</strong> or <strong>Updates &lt;name&gt;</strong>, what is new, what changed, what the file no longer has, the environments, and the names (never the values) of what goes to the vault. Nothing is written until you choose <strong>Import</strong> (or <strong>Update</strong>). An OpenAPI file whose collection already exists opens <a href="importing.html#openapi-update">Update from the spec</a> instead. When nothing in the files can be imported (they aren&#39;t the tool&#39;s export, or they go past a limit), the preview says why.</p>
 <h2 id="postman">From Postman <a class="self" href="#postman" aria-label="From Postman">#</a></h2>
-<p><strong>Import › Postman</strong> takes collections (v2.0, v2.1), environments and globals exported from Postman. Folders, requests, bodies (GraphQL ones with their query and variables), auth (bearer, basic, API key), variables and descriptions come in as they were. Environment secrets go to the vault, never to a file. Common test scripts (status, equals, includes, response time, <code>pm.environment.set</code>) become checks; the rest stays in the request&#39;s <strong>Notes</strong>.</p>
+<p><strong>Import › Postman</strong> takes collections (v2.0, v2.1), environments and globals exported from Postman. Folders, requests, bodies (GraphQL ones with their query and variables), auth (bearer, basic, API key), variables and descriptions come in as they were. Environment secrets go to the vault, never to a file. Common test scripts (status, equals, includes, response time, <code>pm.environment.set</code>) become checks; the rest stays in the request&#39;s <strong>Notes</strong>. The responses Postman saved on a request come in as that request&#39;s examples (each with the request it answered, its status, headers and body). A cookie or an authorization header is left out of the saved answer; in the request part those headers stay, with their values as <code>{{secrets.name}}</code>. A value the import can tell is a credential (a secret, the value of a variable an auth reads, a token in a saved answer) is hidden in the answer as <code>[secret:name]</code>; an example whose answer holds a secret inside a longer text is left out and named in the summary. Past 50 examples on one request, or an answer over 256 KB, the rest stays in the <strong>Notes</strong>. Importing again updates a request&#39;s examples like its other fields: yours are kept when you changed them.</p>
 <h2 id="openapi">From OpenAPI <a class="self" href="#openapi" aria-label="From OpenAPI">#</a></h2>
 <p><strong>Import › OpenAPI</strong> takes an OpenAPI 3 document (JSON or YAML) and makes a collection: a request per operation, with example bodies and contract checks (status and response shape).</p>
 <h2 id="openapi-update">Update from a newer spec <a class="self" href="#openapi-update" aria-label="Update from a newer spec">#</a></h2>
@@ -149,6 +149,7 @@
 <ul>
 <li><strong>You:</strong> importing sends nothing and runs nothing; the first request goes out only when you send or run it, with the usual yes for any secret. See <a href="security.html#consent">consent</a>.</li>
 <li><strong>You and your team:</strong> secret values in a Postman environment go to the vault, never to a file in the project. In a HAR, values that match your vault become <code>{{secrets.x}}</code>; read the proposal before saving, since a recording can hold passwords you never stored. See <a href="security.html#vault">the vault</a>.</li>
+<li><strong>You and your team:</strong> the responses saved in a Postman collection come in as examples, which travel through git with the request. A cookie or an authorization header is never kept in a saved answer (in the request part it reads <code>{{secrets.name}}</code>), and a value the import can tell is a credential is hidden in the answer as <code>[secret:name]</code>; the summary counts the places it hid, never the values. It can&#39;t tell every credential (a token that no auth reads and that isn&#39;t in the vault can pass): read the examples before you sync.</li>
 <li><strong>You:</strong> Update from an OpenAPI spec writes only inside that collection&#39;s folder and never deletes a request or its history; an open request with unsaved changes is named before you apply.</li>
 <li><strong>You:</strong> a pipeline that came from outside still can&#39;t read a secret into a check, or send a file from outside <code>ultraman/files/</code> unasked. See <a href="security.html#files">files</a>.</li>
 <li><strong>You:</strong> importing from an MCP server sends only what it needs to read the lists, never calls a tool, and the plan shows which tools change data before you create anything. A tool&#39;s description is text, not an instruction. See <a href="security.html#consent">consent</a>.</li>
@@ -160,6 +161,6 @@
 <nav class="pager"><a rel="prev" href="compare.html"><small>Previous</small><span>Compare two environments</span></a><a rel="next" href="mock.html"><small>Next</small><span>Mock server</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
