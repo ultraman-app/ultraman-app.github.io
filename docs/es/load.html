@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -163,7 +163,7 @@
 <h2 id="scenarios">Varios escenarios <a class="self" href="#scenarios" aria-label="Varios escenarios">#</a></h2>
 <p>Una prueba puede combinar pipelines: tres personas que navegan por cada una que compra. Cada escenario tiene sus propias etapas, o comparten las de la prueba repartidas por peso. El reporte tiene una fila y un veredicto por escenario.</p>
 <h2 id="workers">Más de un hilo <a class="self" href="#workers" aria-label="Más de un hilo">#</a></h2>
-<p>Por defecto, una carga se ejecuta en un solo hilo. Cuando la franja <strong>Esta computadora</strong> muestra el hilo al límite y el veredicto dice <code>limited</code>, reparte los usuarios en más hilos: <code>--workers N</code> (de 1 a 8) en <code>ultraman run --load</code>, o la variable de entorno <code>ULTRAMAN_LOAD_WORKERS</code>; los reportes se combinan en uno. Una prueba con un bloque before o after se ejecuta en un solo hilo.</p>
+<p>Por defecto, una carga se ejecuta en hasta 4 hilos propios (menos si la computadora tiene menos núcleos o la prueba menos usuarios), aparte del que atiende la ventana. Cuando la franja <strong>Esta computadora</strong> muestra un hilo al límite y el veredicto dice <code>limited</code>, usa más: <code>--workers N</code> (de 1 a 8) en <code>ultraman run --load</code>, o la variable de entorno <code>ULTRAMAN_LOAD_WORKERS</code>; los reportes se combinan en uno. Una prueba con un bloque before o after se ejecuta en un solo hilo.</p>
 <h2 id="safety">Qué te mantiene a salvo <a class="self" href="#safety" aria-label="Qué te mantiene a salvo">#</a></h2>
 <p>La <a href="security.html#promise">promesa</a> rige aquí como en todas partes. Esto es lo que agrega esta parte:</p>
 <ul>
@@ -176,6 +176,6 @@
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Siguiente</small><span>Entornos y secretos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

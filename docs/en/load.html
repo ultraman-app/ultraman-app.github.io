@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -163,7 +163,7 @@
 <h2 id="scenarios">Several scenarios <a class="self" href="#scenarios" aria-label="Several scenarios">#</a></h2>
 <p>A test can mix pipelines: three people browsing for each one checking out. Each scenario has its own stages, or they share the test&#39;s stages split by weight. The report has a row and a verdict per scenario.</p>
 <h2 id="workers">More than one thread <a class="self" href="#workers" aria-label="More than one thread">#</a></h2>
-<p>By default a load runs on one thread. When the <strong>This computer</strong> strip shows the thread at its limit and the verdict says <code>limited</code>, spread the users over more threads: <code>--workers N</code> (1 to 8) in <code>ultraman run --load</code>, or the <code>ULTRAMAN_LOAD_WORKERS</code> environment variable; the reports merge into one. A test with a before or after block runs on one thread.</p>
+<p>By default a load runs on up to 4 threads of its own (fewer when the computer has fewer cores or the test fewer users), apart from the one that answers the window. When the <strong>This computer</strong> strip shows a thread at its limit and the verdict says <code>limited</code>, use more: <code>--workers N</code> (1 to 8) in <code>ultraman run --load</code>, or the <code>ULTRAMAN_LOAD_WORKERS</code> environment variable; the reports merge into one. A test with a before or after block runs on one thread.</p>
 <h2 id="safety">What keeps you safe <a class="self" href="#safety" aria-label="What keeps you safe">#</a></h2>
 <p>The <a href="security.html#promise">promise</a> applies here as everywhere. What this part adds:</p>
 <ul>
@@ -176,6 +176,6 @@
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Previous</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Next</small><span>Environments and secrets</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

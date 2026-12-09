@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/faq.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -112,12 +112,12 @@
 <p>Yes. <code>ultraman run</code> runs pipelines, collections or load tests, writes a JUnit report, and exits with 0 (passed), 1 (a check or threshold failed) or 2 (it couldn&#39;t run). On GitHub, the action <code>ultraman-app/run-action@v1</code> installs and runs it; on other systems, install the CLI alone. A runner has no vault: secrets come from <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> environment variables. See <a href="ci.html">CI</a>.</p>
 <h2 id="load-questions">Load <a class="self" href="#load-questions" aria-label="Load">#</a></h2>
 <h3 id="distributed">Can a load test run on several machines? <a class="self" href="#distributed" aria-label="Can a load test run on several machines?">#</a></h3>
-<p>No. A load runs on one computer, on one thread by default and up to 8 with <code>--workers</code>. If you need load from many machines or from the cloud, pick a tool built for that (see <a href="why.html#not-for">When to pick something else</a>).</p>
+<p>No. A load runs on one computer, on up to 4 threads by default and up to 8 with <code>--workers</code>. If you need load from many machines or from the cloud, pick a tool built for that (see <a href="why.html#not-for">When to pick something else</a>).</p>
 <h3 id="scale">How much load can it make? <a class="self" href="#scale" aria-label="How much load can it make?">#</a></h3>
 <p>As much as your computer can send: it depends on the machine, the network and how heavy each request is. The strip <strong>This computer</strong> watches your machine during the run, and when it was the bottleneck the verdict says <code>limited</code> instead of blaming the API. See <a href="load.html#workers">More than one thread</a>.</p>
 <nav class="pager"><a rel="prev" href="coming-from.html"><small>Previous</small><span>Coming from another tool</span></a><a rel="next" href="security-history.html"><small>Next</small><span>Security history</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

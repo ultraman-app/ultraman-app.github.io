@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/ci.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -242,6 +242,9 @@ jobs:
     tenant: acme
     user: ${{ vars.TEST_USER }}</code></pre>
 <p>A credential belongs in an <code>ULTRAMAN_SECRET_*</code> variable instead: those are hidden in the reports too, while <code>local-env</code> values are hidden only in the log.</p>
+<h2 id="proxy">A proxy in CI <a class="self" href="#proxy" aria-label="A proxy in CI">#</a></h2>
+<p>A runner behind a company proxy sets it with the terminal&#39;s <a href="cli.html#network-flags">network flags</a>. The proxy&#39;s password is a network value, not a secret: pass it as <code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code>, the name upper-cased and every other character turned into <code>_</code> (<code>corp-proxy</code> is <code>ULTRAMAN_NETWORK_CORP_PROXY</code>), and name it with <code>--proxy-auth corp-proxy</code>. A secret&#39;s <code>ULTRAMAN_SECRET_</code> variable is never read for it.</p>
+<p><code>HTTPS_PROXY</code> and <code>NO_PROXY</code> are read only with <code>--proxy-server env</code>; without it Ultraman ignores them. A <code>user:password@</code> in <code>HTTPS_PROXY</code> is taken as the proxy&#39;s sign-in and never shown. Client certificates (<code>--client-cert</code>) point to files on the runner, and their passphrase goes the same way as the proxy&#39;s password.</p>
 <h2 id="oauth2">OAuth 2 in CI <a class="self" href="#oauth2" aria-label="OAuth 2 in CI">#</a></h2>
 <p>A CI job has nobody to sign in. For an API behind OAuth 2, use the <strong>Client credentials</strong> flow (<a href="requests.html#oauth2-machine">machine to machine</a>) and give the client secret as an <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> variable from your CI&#39;s secret store (<code>{{secrets.x}}</code> is read from it). Nothing else is needed: no vault, no password and no browser. A person&#39;s browser sign-in never goes to CI, and a run that needs one stops with exit 2 and the reason (<a href="cli.html#oauth2">the terminal</a>).</p>
 <p><code>allow</code> names where each goes: the client secret to the issuer&#39;s origin as <code>name=origin</code>, and the token to the API&#39;s origin as <code>oauth:name=origin</code> (only when the API&#39;s origin isn&#39;t the issuer&#39;s). The token&#39;s line lets only the token through: the secret itself still can&#39;t go to the API.</p>
@@ -277,6 +280,6 @@ ultraman:
 <nav class="pager"><a rel="prev" href="cli.html"><small>Previous</small><span>The terminal</span></a><a rel="next" href="team.html"><small>Next</small><span>Working as a team</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

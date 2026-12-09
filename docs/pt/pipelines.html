@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -94,6 +94,7 @@
 </tbody>
 </table></div>
 <p><strong>Adicionar passo</strong> explica cada um, com <strong>Request GraphQL</strong> e <strong>Chamada MCP</strong> ao lado de Request. O <strong>+</strong> entre dois passos insere um ali mesmo. <strong>De uma coleção…</strong> adiciona uma request de uma coleção, com os checks dela, como cópia vinculada.</p>
+<p><strong>Os checks dentro da sua request</strong> (veja <a href="pipelines.html#diagram">Lista e diagrama</a>): os checks logo depois de uma request que leem a sua resposta ficam na sua linha como chips, e se movem e se apagam com ela.</p>
 <p><strong>GraphQL.</strong> Um passo request pode levar um body GraphQL, editado do mesmo jeito que na área de Requests (veja <a href="requests.html#graphql">GraphQL</a>); um passo vinculado usa o schema da coleção dele. A lista mostra o nome da operação (<code>POST /graphql · Order</code>), e uma resposta com <code>errors</code> faz o passo falhar, mesmo com um 200.</p>
 <p><strong>MCP numa pipeline.</strong> Um passo request pode levar um body MCP: uma ferramenta, um recurso ou um prompt. A lista o nomeia (<code>POST /mcp · search_customer</code>) e o passo vê o resultado da ferramenta, então um check lê <code>$.structuredContent…</code>. Um passo usa a lista da coleção que está no mesmo servidor e no mesmo endereço (no mesmo ambiente): <strong>Lista de …</strong> a nomeia, e um clique a abre. Veja <a href="requests.html#mcp">Servidores MCP</a>.</p>
 <h2 id="stream-steps">Streams numa pipeline <a class="self" href="#stream-steps" aria-label="Streams numa pipeline">#</a></h2>
@@ -218,6 +219,7 @@ finally:
 <p>Dê <strong>tags</strong> a uma pipeline em <strong>Auth e opções</strong> (Enter ou vírgula adiciona uma) e elas aparecem como chips embaixo do nome; clicar num chip filtra por ele. Toda barra lateral tem uma caixa <strong>Filtrar…</strong> (um nome, ou <code>#tag</code>). <strong>Ctrl+P</strong> (Cmd+P no macOS) abre uma caixa única para pipelines, blocos e requests: digite algumas letras do nome, ou <code>#tag</code>, e aperte Enter para abrir.</p>
 <h2 id="diagram">Lista e diagrama <a class="self" href="#diagram" aria-label="Lista e diagrama">#</a></h2>
 <p>A <strong>Lista</strong> mostra cada passo numa linha, do jeito que os outros passos se referem a ele. O <strong>Diagrama</strong> desenha os mesmos passos com uma seta da request que produz um valor até a que o lê, e assim o fluxo de dados aparece num relance. Os passos de limpeza ficam numa caixa própria, marcada &quot;finally&quot;, depois dos outros.</p>
+<p><strong>Os checks dentro da sua request.</strong> Os checks que vêm logo depois de uma request e leem a sua resposta (<code>of: $name</code>) são desenhados dentro dela: na Lista, como chips pequenos na linha da request (<code>200</code>, <code>token exists</code>), cada um com o seu estado (passou, falhou ou não rodou); no Diagrama, como chips no pé da caixa da request, com &quot;+N&quot; quando nem todos cabem; na faixa da execução, como uma só barra com o nome da request e dos seus checks (&quot;login · 200 · 2 checks&quot;). Um extract, um wait ou qualquer outro passo termina o grupo, então um check que vem depois continua sendo uma linha própria. Clique num chip para selecionar esse check; <strong>adicionar um check</strong> na linha adiciona um para o status da request. Um grupo se move, se arrasta e se apaga como um só: apagar uma request leva os seus checks junto, e a janela diz quantos são.</p>
 <h2 id="run">Executando <a class="self" href="#run" aria-label="Executando">#</a></h2>
 <p><strong>Executar</strong> percorre a pipeline de cima para baixo no ambiente selecionado. Cada passo mostra o status e o tempo; um check que falhou mostra a resposta que o derrubou. <strong>Vigiar</strong> executa de novo quando algo muda, ou de tempos em tempos. As execuções anteriores ficam listadas embaixo da pipeline.</p>
 <h3 id="executar-a-partir-de-um-passo-que-falhou">Executar a partir de um passo que falhou <a class="self" href="#executar-a-partir-de-um-passo-que-falhou" aria-label="Executar a partir de um passo que falhou">#</a></h3>
@@ -260,6 +262,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Anterior</small><span>Requests</span></a><a rel="next" href="load.html"><small>Seguinte</small><span>Carga</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

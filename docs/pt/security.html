@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/security.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -103,8 +103,9 @@
 <tr><td><strong>Cancelar</strong></td><td>Nada é enviado.</td></tr>
 </tbody>
 </table></div>
-<p>Um sim vale para um segredo e uma origem: o mesmo segredo indo para outro host ou outra porta pergunta de novo, e outro segredo indo para o mesmo host também. Quando uma request define o próprio header <code>host</code>, a origem indicada nesse header também passa pela pergunta.</p>
+<p>Um sim vale para um segredo e uma origem: o mesmo segredo indo para outro host ou outra porta pergunta de novo, e outro segredo indo para o mesmo host também. Um header <code>host</code> não pode ser definido numa request: o Ultraman envia o host da URL, e uma request que nomeia outro falha antes de enviar qualquer coisa.</p>
 <p><strong>Um arquivo de fora de `ultraman/files/`.</strong> A janela pergunta &quot;Enviar um arquivo de fora de ultraman/files?&quot;, mostrando o caminho e para onde ele vai, e avisa que quem escolheu o arquivo foi quem escreveu o caminho. <strong>Escolher o arquivo</strong> (janela desktop) deixa você mesmo escolher, dentro do projeto ou copiando o arquivo para ele; <strong>Enviar e lembrar deste arquivo</strong> libera o envio daqui em diante neste projeto; Cancelar não envia nada.</p>
+<p><strong>Seu certificado de cliente para uma origem nova.</strong> Com um certificado de cliente configurado para um host nas <a href="requests.html#proxy">configurações de Rede</a>, a primeira requisição que um projeto envia para lá pergunta &quot;Apresentar seu certificado de cliente para <code>https://api.example.com</code>?&quot;: o certificado diz a esse servidor quem você é. <strong>Enviar, só desta vez</strong> ou <strong>Permitir https://api.example.com para seu certificado</strong>, como para um segredo; Cancelar não envia nada.</p>
 <p><strong>No terminal.</strong> O <code>ultraman run</code> lista o que a execução enviaria sem o seu sim, indica o arquivo a conferir e pergunta:</p>
 <pre tabindex="0"><code>  y  yes, just this once
   a  always: allow these for this project
@@ -135,6 +136,7 @@
 <ul>
 <li><strong>Valores gerados a partir de um segredo também contam:</strong> um header basic-auth montado com ele, o segredo codificado em URL ou em base64, um valor que o servidor devolve como eco e valores repassados por variáveis, blocos, exports e extracts. O Ultraman acompanha até 256 desses valores para cada pipeline e bloco numa execução; passando disso, trata a variável inteira como segredo.</li>
 <li><strong>Ocultado antes de cortar.</strong> Um body longo só é cortado para caber depois que os segredos são ocultados, então ele nunca mostra metade de um.</li>
+<li><strong>Um campo que você nomeia também é ocultado.</strong> Uma <a href="requests.html#hide">regra `hide:`</a> oculta o valor de um campo da resposta que não está no cofre, nos mesmos lugares.</li>
 <li><strong>Checks não podem ler um segredo.</strong> Um assert, um <code>if</code>, o <code>where</code> de um stream ou um extract por regex sobre uma resposta que devolve um segredo como eco é recusado com erro em vez de executado: saber se ele passou já diria algo sobre o valor. Compare, em vez disso, um valor que a própria resposta fornece.</li>
 </ul>
 <h2 id="files">Arquivos que uma request envia <a class="self" href="#files" aria-label="Arquivos que uma request envia">#</a></h2>
@@ -174,6 +176,7 @@
 <li><strong>A verificação de atualização.</strong> Quando a janela abre, o servidor local pergunta ao GitHub qual é a versão mais recente do Ultraman, no máximo uma vez por dia. O GitHub vê o seu endereço IP; nada sobre você nem sobre os seus projetos é enviado. Só se houver uma versão mais nova a janela desktop lê no GitHub os detalhes da atualização. Nada é baixado até você clicar em <strong>Atualizar e reiniciar</strong>, e uma atualização só é instalada se tiver a assinatura do Ultraman. Para desligar as duas coisas, defina <code>ULTRAMAN_NO_UPDATE_CHECK=1</code> no ambiente a partir do qual você inicia o Ultraman.</li>
 <li><strong>A sincronização do git</strong>, para o seu próprio remoto, quando você sincroniza (só em pastas confiáveis).</li>
 <li><strong>O `--proxy` do servidor mock</strong>, para a URL que você informar.</li>
+<li><strong>Um proxy</strong>, se você configurar nas <a href="requests.html#proxy">configurações de Rede</a>: as requisições passam por ele, e o proxy vê os hosts que você acessa e o próprio login; ele lê suas requisições só se inspecionar TLS e este computador confiar no certificado dele, ou para um host <code>http:</code>.</li>
 </ul>
 <p>Não há telemetria, analytics, relatório de falhas nem conta.</p>
 <h2 id="stored">Onde as coisas ficam guardadas <a class="self" href="#stored" aria-label="Onde as coisas ficam guardadas">#</a></h2>
@@ -188,6 +191,8 @@
 <tr><td><code>~/.ultraman/projects/</code></td><td>os rascunhos das suas abas não salvas e as versões anteriores de cada arquivo do projeto (<a href="team.html#history">o histórico de um arquivo</a>)</td><td>não, fora do projeto</td></tr>
 <tr><td><code>~/.ultraman/serve-&lt;port&gt;.key</code>, <code>.token</code></td><td>como a CLI e a janela comprovam quem são ao servidor local</td><td>não, fica fora do projeto</td></tr>
 <tr><td><code>~/.ultraman/update-check.json</code></td><td>a última verificação de atualização</td><td>não, fica fora do projeto</td></tr>
+<tr><td><code>~/.ultraman/network.json</code></td><td>o proxy, os hosts diretos e os caminhos dos certificados de cliente deste computador; sem valores (<a href="requests.html#proxy">proxy e certificados</a>)</td><td>não, fora do projeto</td></tr>
+<tr><td>seu cofre, como entradas <code>network:&lt;name&gt;</code></td><td>a senha do proxy e a senha de uma chave, separadas dos seus segredos</td><td>não</td></tr>
 <tr><td>o chaveiro do seu sistema</td><td>a chave do cofre, só com <strong>Lembrar neste computador</strong></td><td>não</td></tr>
 </tbody>
 </table></div>
@@ -208,6 +213,6 @@
 <nav class="pager"><a rel="prev" href="getting-started.html"><small>Anterior</small><span>Primeiros passos</span></a><a rel="next" href="requests.html"><small>Seguinte</small><span>Requests</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

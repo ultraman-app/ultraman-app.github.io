@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/ci.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -242,6 +242,9 @@ jobs:
     tenant: acme
     user: ${{ vars.TEST_USER }}</code></pre>
 <p>Uma credencial deve ir numa variável <code>ULTRAMAN_SECRET_*</code>: essas ficam ocultas também nos relatórios, enquanto os valores de <code>local-env</code> ficam ocultos só no log.</p>
+<h2 id="proxy">Um proxy no CI <a class="self" href="#proxy" aria-label="Um proxy no CI">#</a></h2>
+<p>Um runner atrás de um proxy de empresa o configura com as <a href="cli.html#network-flags">opções de rede</a> do terminal. A senha do proxy é um valor de rede, não um segredo: passe-a como <code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code>, com o nome em maiúsculas e cada outro caractere virando <code>_</code> (<code>corp-proxy</code> é <code>ULTRAMAN_NETWORK_CORP_PROXY</code>), e nomeie-a com <code>--proxy-auth corp-proxy</code>. A variável <code>ULTRAMAN_SECRET_</code> de um segredo nunca é lida para isso.</p>
+<p><code>HTTPS_PROXY</code> e <code>NO_PROXY</code> são lidas só com <code>--proxy-server env</code>; sem isso o Ultraman as ignora. Um <code>user:password@</code> em <code>HTTPS_PROXY</code> é tomado como o login do proxy e nunca é mostrado. Os certificados de cliente (<code>--client-cert</code>) apontam para arquivos do runner, e a senha deles viaja do mesmo jeito que a senha do proxy.</p>
 <h2 id="oauth2">OAuth 2 no CI <a class="self" href="#oauth2" aria-label="OAuth 2 no CI">#</a></h2>
 <p>Um job de CI não tem ninguém para fazer login. Para uma API atrás de OAuth 2, use o fluxo <strong>Client credentials</strong> (<a href="requests.html#oauth2-machine">máquina a máquina</a>) e passe o client secret como uma variável <code>ULTRAMAN_SECRET_&lt;NOME&gt;</code> do cofre de segredos do seu CI (<code>{{secrets.x}}</code> é lido de lá). Não precisa de mais nada: nem cofre, nem senha, nem navegador. O login pelo navegador de uma pessoa nunca vai para o CI, e uma execução que precisa dele para com exit 2 e o motivo (<a href="cli.html#oauth2">o terminal</a>).</p>
 <p><code>allow</code> diz para onde cada um vai: o client secret para a origem do emissor como <code>name=origin</code>, e o token para a origem da API como <code>oauth:name=origin</code> (só quando a origem da API não é a do emissor). A linha do token deixa passar só o token: o próprio segredo continua sem poder ir para a API.</p>
@@ -277,6 +280,6 @@ ultraman:
 <nav class="pager"><a rel="prev" href="cli.html"><small>Anterior</small><span>O terminal</span></a><a rel="next" href="team.html"><small>Seguinte</small><span>Trabalho em equipe</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

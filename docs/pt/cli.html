@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -145,7 +145,7 @@ ultraman run --collection shop --env staging</code></pre>
 <tbody>
 <tr><td><code>--target URL</code></td><td>Manda tudo para outra origem nesta execução (<code>https://staging.example.com</code>, com um path base opcional, sem usuário, senha, <code>?</code> nem <code>#</code>).</td></tr>
 <tr><td><code>--overrides JSON</code></td><td>Substitui chaves de primeiro nível do teste nesta execução, escritas como no YAML.</td></tr>
-<tr><td><code>--workers N</code></td><td>Executa a carga com N threads (de 1 a 8). O padrão é uma, ou o valor de <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
+<tr><td><code>--workers N</code></td><td>Executa a carga com N threads (de 1 a 8). O padrão é até 4 (menos com menos núcleos ou usuários), ou o valor de <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
 <tr><td><code>--output FILE</code></td><td>Grava o relatório final em JSON.</td></tr>
 <tr><td><code>--html FILE</code></td><td>Grava o relatório como uma única página autocontida.</td></tr>
 <tr><td><code>--csv DIR</code></td><td>Grava as séries e os passos como arquivos CSV nessa pasta.</td></tr>
@@ -161,6 +161,23 @@ ultraman run --collection shop --env staging</code></pre>
 <h2 id="secrets">Segredos <a class="self" href="#secrets" aria-label="Segredos">#</a></h2>
 <p>Na sua máquina, <code>ultraman secret set api-key</code> guarda um segredo no cofre: ele pede a senha mestra e o valor, os dois sem eco. Um valor passado por pipe (<code>echo &quot;$VALUE&quot; | ultraman secret set api-key</code>) é lido da entrada padrão; a senha mestra continua precisando de um terminal. Os nomes aceitam letras, dígitos, <code>_</code>, <code>.</code> e <code>-</code>. <code>secret list</code> mostra os nomes, <code>secret rm &lt;name&gt;</code> remove um (sai com 1 se ele não existir) e <code>secret password</code> troca a senha mestra. Veja <a href="security.html#vault">o cofre</a>.</p>
 <p>Numa máquina de build não existe cofre. Passe o segredo numa variável de ambiente chamada <code>ULTRAMAN_SECRET_</code> seguido do nome em maiúsculas, trocando por <code>_</code> todo caractere que não for letra nem dígito: <code>api-key</code> vira <code>ULTRAMAN_SECRET_API_KEY</code>. Essa variável tem prioridade sobre o cofre e não pede senha. Sem <code>--yes</code>, o segredo continua indo só para onde foi aprovado.</p>
+<h2 id="network-flags">Proxy e certificados de cliente <a class="self" href="#network-flags" aria-label="Proxy e certificados de cliente">#</a></h2>
+<p><code>run</code>, <code>run --load</code>, <code>compare</code>, <code>mock</code> e <code>serve</code> leem as <a href="requests.html#proxy">configurações de rede</a> do computador e aceitam estas opções por cima, só para aquele comando:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th scope="col">Opção</th><th scope="col">O que faz</th></tr></thead>
+<tbody>
+<tr><td><code>--proxy-server URL</code> ou <code>env</code> ou <code>off</code></td><td>O proxy (<code>http:</code>, <code>https:</code> ou <code>socks5:</code>, sem usuário nem senha no endereço); <code>env</code> lê <code>HTTPS_PROXY</code> e <code>NO_PROXY</code>; <code>off</code> vai direto. <code>mock</code> mantém <code>--proxy</code> para o próprio destino de encaminhamento.</td></tr>
+<tr><td><code>--proxy-auth NAME</code></td><td>O valor de rede que guarda a senha do proxy (veja abaixo).</td></tr>
+<tr><td><code>--direct HOST,...</code></td><td>Hosts que não usam o proxy: um host exato ou um <code>.sufixo</code>.</td></tr>
+<tr><td><code>--client-cert HOST=CERT,KEY[,NAME]</code></td><td>Um certificado e uma chave PEM para um host; <code>NAME</code> é o valor de rede com a senha da chave. Repita a opção para mais hosts.</td></tr>
+<tr><td><code>--system-ca</code></td><td>Confiar também nos certificados em que este computador confia.</td></tr>
+</tbody>
+</table></div>
+<p><code>ULTRAMAN_PROXY</code> funciona como <code>--proxy-server</code> nos comandos que executam requisições (a opção vence; <code>serve</code> o ignora). Nenhuma opção leva uma senha: a senha do proxy e a senha de uma chave são valores de rede, guardados separados dos segredos.</p>
+<pre tabindex="0"><code>ultraman secret set --network corp-proxy
+ultraman run smoke --env staging --proxy-server http://egress.corp:3128 --proxy-auth corp-proxy</code></pre>
+<p><code>ultraman secret set --network &lt;name&gt;</code> guarda um no cofre e <code>ultraman secret rm --network &lt;name&gt;</code> o remove. Numa máquina de build use <code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code> (<a href="ci.html#proxy">CI</a>).</p>
+<p>Com qualquer uma dessas opções o comando roda naquele terminal, não no Ultraman aberto no projeto, para que as configurações da janela não se misturem. Um proxy por <code>http:</code> ou <code>socks5:</code> com senha imprime uma linha dizendo que a senha cruza a rede legível. Uma opção inválida termina com 2 e nomeia a opção, nunca o valor.</p>
 <h2 id="oauth2">Login pelo terminal <a class="self" href="#oauth2" aria-label="Login pelo terminal">#</a></h2>
 <p>Quando uma execução precisa do login OAuth 2 de uma pessoa e não há um, o comando não abre o seu navegador. Ele imprime o host que pede, o endereço para fazer login e &quot;Waiting for the sign-in&quot;, e você abre o endereço; espera até 5 minutos (Ctrl+C interrompe, sem enviar nada). O login é salvo no cofre deste computador, como o da janela. Num ambiente de produção ele pergunta <code>[y/N]</code> antes, toda vez, mesmo com <code>--yes</code>.</p>
 <p>Sem terminal (CI, um pipe nas duas pontas), um login pelo navegador é exit 2 com o motivo, nunca uma espera: faça login uma vez num terminal, ou use o fluxo de client credentials. Com o login já feito, ainda precisa de um terminal: o login está no cofre, e a senha mestra dele é digitada ali. Uma request máquina a máquina não precisa de login nem de cofre: defina <code>ULTRAMAN_SECRET_&lt;NOME&gt;</code> para o seu client secret (<a href="cli.html#secrets">segredos</a>).</p>
@@ -171,6 +188,8 @@ ultraman run --collection shop --env staging</code></pre>
 <thead><tr><th scope="col">Variável</th><th scope="col">O que faz</th></tr></thead>
 <tbody>
 <tr><td><code>ULTRAMAN_SECRET_&lt;NAME&gt;</code></td><td>O valor de um segredo para este comando.</td></tr>
+<tr><td><code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code></td><td>O valor de uma entrada de rede (a senha do proxy, a senha de uma chave) para este comando.</td></tr>
+<tr><td><code>ULTRAMAN_PROXY</code></td><td>Como <code>--proxy-server</code>.</td></tr>
 <tr><td><code>ULTRAMAN_HOME</code></td><td>Substitui <code>~/.ultraman</code>, onde ficam o cofre, a lista de confiança e as chaves do servidor.</td></tr>
 <tr><td><code>ULTRAMAN_LOAD_WORKERS</code></td><td>O número padrão de threads de uma carga (<code>--workers</code> tem prioridade).</td></tr>
 <tr><td><code>ULTRAMAN_NO_UPDATE_CHECK</code></td><td><code>1</code> desliga a verificação diária de versão nova.</td></tr>
@@ -184,6 +203,6 @@ ultraman run --collection shop --env staging</code></pre>
 <nav class="pager"><a rel="prev" href="mock.html"><small>Anterior</small><span>Servidor mock</span></a><a rel="next" href="ci.html"><small>Seguinte</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

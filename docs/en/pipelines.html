@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -94,6 +94,7 @@
 </tbody>
 </table></div>
 <p><strong>Add step</strong> explains each one, with <strong>GraphQL request</strong> and <strong>MCP call</strong> beside Request. The <strong>+</strong> between two steps inserts one right there. <strong>From a collection…</strong> adds a collection request, with its checks, as a linked copy.</p>
+<p><strong>Checks inside their request</strong> (see <a href="pipelines.html#diagram">List and diagram</a>): the checks right after a request that read its answer sit on its row as chips, and move and delete with it.</p>
 <p><strong>GraphQL.</strong> A request step can carry a GraphQL body, edited the same way as in the Requests area (see <a href="requests.html#graphql">GraphQL</a>); a linked one uses its collection&#39;s schema. The list names its operation (<code>POST /graphql · Order</code>), and an answer with <code>errors</code> fails the step, even with a 200.</p>
 <p><strong>MCP in a pipeline.</strong> A request step can carry an MCP body: a tool, a resource or a prompt. The list names it (<code>POST /mcp · search_customer</code>), and the step sees the tool&#39;s result, so a check reads <code>$.structuredContent…</code>. A step uses the list of the collection on the same server and address (in the same environment): <strong>List from …</strong> names it, and a click opens it. See <a href="requests.html#mcp">MCP servers</a>.</p>
 <h2 id="stream-steps">Streams in a pipeline <a class="self" href="#stream-steps" aria-label="Streams in a pipeline">#</a></h2>
@@ -218,6 +219,7 @@ finally:
 <p>Give a pipeline <strong>tags</strong> in <strong>Auth and options</strong> (Enter or a comma adds one) and they show as chips under its name; a click on a chip filters by it. Every sidebar has a <strong>Filter…</strong> box (a name, or <code>#tag</code>). <strong>Ctrl+P</strong> (Cmd+P on macOS) opens one box over pipelines, blocks and requests: type some letters of the name, or <code>#tag</code>, and Enter opens it.</p>
 <h2 id="diagram">List and diagram <a class="self" href="#diagram" aria-label="List and diagram">#</a></h2>
 <p>The <strong>List</strong> shows each step as one line, the way others refer to it. The <strong>Diagram</strong> draws the same steps with an arrow from the request that produces a value to the one that reads it, so the data flow is visible at a glance. The cleanup steps sit in their own box, marked &quot;finally&quot;, after the others.</p>
+<p><strong>Checks inside their request.</strong> The checks that come right after a request and read its answer (<code>of: $name</code>) are drawn inside it: in the List, as small chips on the request&#39;s row (<code>200</code>, <code>token exists</code>), each showing passed, failed or not run; in the Diagram, as chips at the foot of the request&#39;s box, with &quot;+N&quot; when they don&#39;t all fit; in the run strip, as one bar named for the request and its checks (&quot;login · 200 · 2 checks&quot;). An extract, a wait or any other step ends the group, so a check after one stays a row of its own. Click a chip to select that check; <strong>add a check</strong> on the row adds one for the request&#39;s status. A group moves, drags and deletes as one: deleting a request takes its checks with it, and the window says how many.</p>
 <h2 id="run">Running <a class="self" href="#run" aria-label="Running">#</a></h2>
 <p><strong>Run</strong> runs the pipeline top to bottom against the selected environment. Each step shows its status and time; a failed check shows the response that failed it. <strong>Watch</strong> reruns it when something changes, or on a timer. Past runs stay listed under the pipeline.</p>
 <h3 id="run-from-a-failed-step">Run from a failed step <a class="self" href="#run-from-a-failed-step" aria-label="Run from a failed step">#</a></h3>
@@ -260,6 +262,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Previous</small><span>Requests</span></a><a rel="next" href="load.html"><small>Next</small><span>Load</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

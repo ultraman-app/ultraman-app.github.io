@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/faq.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -112,12 +112,12 @@
 <p>Sí. <code>ultraman run</code> ejecuta pipelines, colecciones o pruebas de carga, escribe un reporte JUnit y termina con 0 (pasó), 1 (falló un check o un umbral) o 2 (no pudo ejecutarse). En GitHub, la action <code>ultraman-app/run-action@v1</code> lo instala y lo ejecuta; en otros sistemas, instala solo la CLI. Un runner no tiene bóveda: los secretos llegan por variables de entorno <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>. Consulta <a href="ci.html">CI</a>.</p>
 <h2 id="load-questions">Carga <a class="self" href="#load-questions" aria-label="Carga">#</a></h2>
 <h3 id="distributed">¿Una prueba de carga puede ejecutarse en varias máquinas? <a class="self" href="#distributed" aria-label="¿Una prueba de carga puede ejecutarse en varias máquinas?">#</a></h3>
-<p>No. Una carga se ejecuta en una sola computadora, con un hilo por defecto y hasta 8 con <code>--workers</code>. Si necesitas generar carga desde muchas máquinas o desde la nube, elige una herramienta pensada para eso (consulta <a href="why.html#not-for">Cuándo elegir otra herramienta</a>).</p>
+<p>No. Una carga se ejecuta en una sola computadora, con hasta 4 hilos por defecto y hasta 8 con <code>--workers</code>. Si necesitas generar carga desde muchas máquinas o desde la nube, elige una herramienta pensada para eso (consulta <a href="why.html#not-for">Cuándo elegir otra herramienta</a>).</p>
 <h3 id="scale">¿Cuánta carga puede generar? <a class="self" href="#scale" aria-label="¿Cuánta carga puede generar?">#</a></h3>
 <p>Toda la que pueda enviar tu computadora: depende de la máquina, de la red y de lo pesada que sea cada request. Durante la ejecución, la franja <strong>Esta computadora</strong> vigila tu máquina, y cuando ella fue el cuello de botella el veredicto dice <code>limited</code> en lugar de culpar a la API. Consulta <a href="load.html#workers">Más de un hilo</a>.</p>
 <nav class="pager"><a rel="prev" href="coming-from.html"><small>Anterior</small><span>Si vienes de otra herramienta</span></a><a rel="next" href="security-history.html"><small>Siguiente</small><span>Historial de seguridad</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

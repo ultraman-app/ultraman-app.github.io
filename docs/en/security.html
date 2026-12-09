@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/security.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -103,8 +103,9 @@
 <tr><td><strong>Cancel</strong></td><td>Nothing is sent.</td></tr>
 </tbody>
 </table></div>
-<p>A yes covers one secret and one origin: the same secret to another host or port asks again, and so does another secret to the same host. When a request sets its own <code>host</code> header, the origin that header names is asked for too.</p>
+<p>A yes covers one secret and one origin: the same secret to another host or port asks again, and so does another secret to the same host. A <code>host</code> header can&#39;t be set on a request: Ultraman sends the URL&#39;s host, and a request that names another one fails before anything is sent.</p>
 <p><strong>A file from outside `ultraman/files/`.</strong> The window asks &quot;Send a file from outside ultraman/files?&quot;, with the path and where it goes, and says that whoever wrote the path picked the file. <strong>Choose the file</strong> (desktop window) lets you pick it yourself, in the project or copied into it; <strong>Send it, and remember this file</strong> lets it go from now on in this project; Cancel sends nothing.</p>
+<p><strong>Your client certificate to a new origin.</strong> With a client certificate set for a host in <a href="requests.html#proxy">Network settings</a>, the first request a project sends there asks &quot;Present your client certificate to <code>https://api.example.com</code>?&quot;: the certificate tells that server who you are. <strong>Send it, just this once</strong> or <strong>Allow https://api.example.com for your certificate</strong>, as for a secret; Cancel sends nothing.</p>
 <p><strong>In the terminal.</strong> <code>ultraman run</code> lists what the run would send that you haven&#39;t said yes to, names the file to look at, and asks:</p>
 <pre tabindex="0"><code>  y  yes, just this once
   a  always: allow these for this project
@@ -135,6 +136,7 @@
 <ul>
 <li><strong>Values made from a secret count too:</strong> a basic-auth header built from it, the secret URL-encoded or in base64, a value the server echoes back, and values passed on through variables, blocks, exports and extracts. Ultraman keeps up to 256 such values for each pipeline and block in a run; past that, it treats the whole variable as a secret.</li>
 <li><strong>Hidden before it&#39;s cut.</strong> A long body is cut to fit only after secrets are hidden, so it never shows half of one.</li>
+<li><strong>A field you name is hidden too.</strong> A <a href="requests.html#hide">`hide:` rule</a> hides the value of a response field that isn&#39;t in the vault, in the same places.</li>
 <li><strong>Checks can&#39;t read a secret.</strong> An assert, an <code>if</code>, a stream&#39;s <code>where</code>, or a regex extract over a response that echoes a secret is refused with an error instead of run: whether it passed would tell something about the value. Compare a value the response gives instead.</li>
 </ul>
 <h2 id="files">Files a request sends <a class="self" href="#files" aria-label="Files a request sends">#</a></h2>
@@ -174,6 +176,7 @@
 <li><strong>The update check.</strong> When the window opens, the local server asks GitHub for Ultraman&#39;s latest release, at most once a day. GitHub sees your IP address; nothing about you or your projects is sent. Only if a newer version exists does the desktop window read the update&#39;s details from GitHub. Nothing is downloaded until you click <strong>Update and restart</strong>, and an update installs only if it carries Ultraman&#39;s signature. Set <code>ULTRAMAN_NO_UPDATE_CHECK=1</code> in the environment you start Ultraman from to turn both off.</li>
 <li><strong>Git sync</strong>, to your own remote, when you sync (trusted folders only).</li>
 <li><strong>The mock server&#39;s `--proxy`</strong>, to the URL you give it.</li>
+<li><strong>A proxy</strong>, if you set one in <a href="requests.html#proxy">Network settings</a>: requests go through it, and the proxy sees the hosts you reach and its own sign-in; it reads your requests only if it inspects TLS and this computer trusts its certificate, or for an <code>http:</code> host.</li>
 </ul>
 <p>There is no telemetry, no analytics, no crash reporting and no account.</p>
 <h2 id="stored">Where things are stored <a class="self" href="#stored" aria-label="Where things are stored">#</a></h2>
@@ -188,6 +191,8 @@
 <tr><td><code>~/.ultraman/projects/</code></td><td>drafts of your unsaved tabs and each project file&#39;s past versions (<a href="team.html#history">a file&#39;s history</a>)</td><td>no, outside the project</td></tr>
 <tr><td><code>~/.ultraman/serve-&lt;port&gt;.key</code>, <code>.token</code></td><td>how the CLI and the window prove themselves to the local server</td><td>no, outside the project</td></tr>
 <tr><td><code>~/.ultraman/update-check.json</code></td><td>the last update check</td><td>no, outside the project</td></tr>
+<tr><td><code>~/.ultraman/network.json</code></td><td>this computer&#39;s proxy, direct hosts and client certificate paths; no values (<a href="requests.html#proxy">proxy and certificates</a>)</td><td>no, outside the project</td></tr>
+<tr><td>your vault, as <code>network:&lt;name&gt;</code> entries</td><td>the proxy&#39;s password and a key&#39;s passphrase, apart from your secrets</td><td>no</td></tr>
 <tr><td>your system keychain</td><td>the vault&#39;s key, only with <strong>Remember on this machine</strong></td><td>no</td></tr>
 </tbody>
 </table></div>
@@ -208,6 +213,6 @@
 <nav class="pager"><a rel="prev" href="getting-started.html"><small>Previous</small><span>Getting started</span></a><a rel="next" href="requests.html"><small>Next</small><span>Requests</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/faq.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -112,12 +112,12 @@
 <p>Sim. <code>ultraman run</code> executa pipelines, coleções ou testes de carga, gera um relatório JUnit e sai com 0 (passou), 1 (um check ou limiar falhou) ou 2 (não deu para executar). No GitHub, a action <code>ultraman-app/run-action@v1</code> instala e executa; em outros sistemas, instale só a CLI. O runner não tem cofre: os segredos vêm de variáveis de ambiente <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>. Veja <a href="ci.html">CI</a>.</p>
 <h2 id="load-questions">Carga <a class="self" href="#load-questions" aria-label="Carga">#</a></h2>
 <h3 id="distributed">Um teste de carga pode executar em várias máquinas? <a class="self" href="#distributed" aria-label="Um teste de carga pode executar em várias máquinas?">#</a></h3>
-<p>Não. Uma carga é executada num só computador, numa thread por padrão e em até 8 com <code>--workers</code>. Se você precisa gerar carga a partir de muitas máquinas ou da nuvem, escolha uma ferramenta feita para isso (veja <a href="why.html#not-for">Quando escolher outra coisa</a>).</p>
+<p>Não. Uma carga é executada num só computador, em até 4 threads por padrão e em até 8 com <code>--workers</code>. Se você precisa gerar carga a partir de muitas máquinas ou da nuvem, escolha uma ferramenta feita para isso (veja <a href="why.html#not-for">Quando escolher outra coisa</a>).</p>
 <h3 id="scale">Quanta carga ele consegue gerar? <a class="self" href="#scale" aria-label="Quanta carga ele consegue gerar?">#</a></h3>
 <p>Tanta quanto o seu computador conseguir enviar: depende da máquina, da rede e do peso de cada request. A faixa <strong>Este computador</strong> acompanha a sua máquina durante a execução e, quando ela foi o gargalo, o veredito diz <code>limited</code> em vez de culpar a API. Veja <a href="load.html#workers">Mais de uma thread</a>.</p>
 <nav class="pager"><a rel="prev" href="coming-from.html"><small>Anterior</small><span>Vindo de outra ferramenta</span></a><a rel="next" href="security-history.html"><small>Seguinte</small><span>Histórico de segurança</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

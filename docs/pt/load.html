@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -163,7 +163,7 @@
 <h2 id="scenarios">Vários cenários <a class="self" href="#scenarios" aria-label="Vários cenários">#</a></h2>
 <p>Um teste pode misturar pipelines: três pessoas navegando para cada uma que finaliza a compra. Cada cenário tem as próprias etapas, ou todos dividem as etapas do teste conforme o peso. O relatório tem uma linha e um veredito por cenário.</p>
 <h2 id="workers">Mais de uma thread <a class="self" href="#workers" aria-label="Mais de uma thread">#</a></h2>
-<p>Por padrão, uma carga é executada numa thread só. Quando a faixa <strong>Este computador</strong> mostra a thread no limite e o veredito diz <code>limited</code>, distribua os usuários por mais threads: <code>--workers N</code> (de 1 a 8) em <code>ultraman run --load</code>, ou a variável de ambiente <code>ULTRAMAN_LOAD_WORKERS</code>; os relatórios se juntam num só. Um teste com bloco antes ou depois é executado numa thread só.</p>
+<p>Por padrão, uma carga é executada em até 4 threads próprias (menos se o computador tiver menos núcleos ou o teste menos usuários), à parte da que atende a janela. Quando a faixa <strong>Este computador</strong> mostra uma thread no limite e o veredito diz <code>limited</code>, use mais: <code>--workers N</code> (de 1 a 8) em <code>ultraman run --load</code>, ou a variável de ambiente <code>ULTRAMAN_LOAD_WORKERS</code>; os relatórios se juntam num só. Um teste com bloco antes ou depois é executado numa thread só.</p>
 <h2 id="safety">O que mantém você seguro <a class="self" href="#safety" aria-label="O que mantém você seguro">#</a></h2>
 <p>A <a href="security.html#promise">promessa</a> vale aqui como em qualquer lugar. O que esta parte acrescenta:</p>
 <ul>
@@ -176,6 +176,6 @@
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Seguinte</small><span>Ambientes e segredos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

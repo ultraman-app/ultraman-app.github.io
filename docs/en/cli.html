@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -145,7 +145,7 @@ ultraman run --collection shop --env staging</code></pre>
 <tbody>
 <tr><td><code>--target URL</code></td><td>Sends everything to another origin for this run (<code>https://staging.example.com</code>, with an optional base path, without user, password, <code>?</code> or <code>#</code>).</td></tr>
 <tr><td><code>--overrides JSON</code></td><td>Replaces top-level keys of the test for this run, written as in the YAML.</td></tr>
-<tr><td><code>--workers N</code></td><td>Plays the load with N threads (1 to 8). The default is one, or <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
+<tr><td><code>--workers N</code></td><td>Plays the load with N threads (1 to 8). The default is up to 4 (fewer cores or users, fewer threads), or <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
 <tr><td><code>--output FILE</code></td><td>Writes the final report as JSON.</td></tr>
 <tr><td><code>--html FILE</code></td><td>Writes the report as one self-contained page.</td></tr>
 <tr><td><code>--csv DIR</code></td><td>Writes the series and the steps as CSV files into that folder.</td></tr>
@@ -161,6 +161,23 @@ ultraman run --collection shop --env staging</code></pre>
 <h2 id="secrets">Secrets <a class="self" href="#secrets" aria-label="Secrets">#</a></h2>
 <p>On your machine, <code>ultraman secret set api-key</code> saves one in the vault: it asks for the master password and the value, both without echo. A value piped in (<code>echo &quot;$VALUE&quot; | ultraman secret set api-key</code>) is read from standard input; the master password still needs a terminal. Names use letters, digits, <code>_</code>, <code>.</code> and <code>-</code>. <code>secret list</code> shows the names, <code>secret rm &lt;name&gt;</code> removes one (exit 1 if it isn&#39;t there) and <code>secret password</code> changes the master password. See <a href="security.html#vault">the vault</a>.</p>
 <p>On a build machine there is no vault. Pass a secret as an environment variable named <code>ULTRAMAN_SECRET_</code> plus its name in upper case, with every character that isn&#39;t a letter or a digit turned into <code>_</code>: <code>api-key</code> is <code>ULTRAMAN_SECRET_API_KEY</code>. It wins over the vault and needs no password. Without <code>--yes</code>, a secret still goes only where it has been approved.</p>
+<h2 id="network-flags">Proxy and client certificates <a class="self" href="#network-flags" aria-label="Proxy and client certificates">#</a></h2>
+<p><code>run</code>, <code>run --load</code>, <code>compare</code>, <code>mock</code> and <code>serve</code> read the computer&#39;s <a href="requests.html#proxy">network settings</a> and take these flags on top of them, for that command only:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th scope="col">Flag</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--proxy-server URL</code> or <code>env</code> or <code>off</code></td><td>The proxy (<code>http:</code>, <code>https:</code> or <code>socks5:</code>, no user or password in the address); <code>env</code> reads <code>HTTPS_PROXY</code> and <code>NO_PROXY</code>; <code>off</code> goes direct. <code>mock</code> keeps <code>--proxy</code> for its own forwarding target.</td></tr>
+<tr><td><code>--proxy-auth NAME</code></td><td>The network value that holds the proxy&#39;s password (see below).</td></tr>
+<tr><td><code>--direct HOST,...</code></td><td>Hosts that skip the proxy: an exact host or a <code>.suffix</code>.</td></tr>
+<tr><td><code>--client-cert HOST=CERT,KEY[,NAME]</code></td><td>A PEM certificate and key for a host; <code>NAME</code> is the network value holding the key&#39;s passphrase. Repeat the flag for more hosts.</td></tr>
+<tr><td><code>--system-ca</code></td><td>Also trust the certificates this computer trusts.</td></tr>
+</tbody>
+</table></div>
+<p><code>ULTRAMAN_PROXY</code> works like <code>--proxy-server</code> for the commands that run requests (the flag wins; <code>serve</code> ignores it). No flag takes a password: the proxy&#39;s password and a passphrase are network values, kept apart from secrets.</p>
+<pre tabindex="0"><code>ultraman secret set --network corp-proxy
+ultraman run smoke --env staging --proxy-server http://egress.corp:3128 --proxy-auth corp-proxy</code></pre>
+<p><code>ultraman secret set --network &lt;name&gt;</code> saves one in the vault, and <code>ultraman secret rm --network &lt;name&gt;</code> removes it. On a build machine use <code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code> (<a href="ci.html#proxy">CI</a>).</p>
+<p>With any of these flags the command runs in that terminal, not in the Ultraman open on the project, so the window&#39;s own settings don&#39;t mix with it. A proxy over <code>http:</code> or <code>socks5:</code> with a password prints one line saying the password crosses the network readable. A flag that isn&#39;t valid exits with 2 and names the flag, never its value.</p>
 <h2 id="oauth2">Sign in from the terminal <a class="self" href="#oauth2" aria-label="Sign in from the terminal">#</a></h2>
 <p>When a run needs a person&#39;s OAuth 2 sign-in and there isn&#39;t one, the command doesn&#39;t open your browser. It prints the host that asks, the sign-in address and &quot;Waiting for the sign-in&quot;, and you open the address yourself; it waits up to 5 minutes (Ctrl+C stops, with nothing sent). The sign-in is saved in this computer&#39;s vault like the window&#39;s. In a production environment it asks <code>[y/N]</code> first, every time, even with <code>--yes</code>.</p>
 <p>With no terminal (CI, a pipe on both ends), a browser sign-in is exit 2 with the reason, never a wait: sign in once in a terminal, or use the client credentials flow. Signed in already, it still needs a terminal: the sign-in is in the vault, and its master password is typed there. A machine-to-machine request needs no sign-in and no vault: set <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> for its client secret (<a href="cli.html#secrets">secrets</a>).</p>
@@ -171,6 +188,8 @@ ultraman run --collection shop --env staging</code></pre>
 <thead><tr><th scope="col">Variable</th><th scope="col">What it does</th></tr></thead>
 <tbody>
 <tr><td><code>ULTRAMAN_SECRET_&lt;NAME&gt;</code></td><td>The value of a secret for this command.</td></tr>
+<tr><td><code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code></td><td>The value of a network entry (the proxy&#39;s password, a key&#39;s passphrase) for this command.</td></tr>
+<tr><td><code>ULTRAMAN_PROXY</code></td><td>Like <code>--proxy-server</code>.</td></tr>
 <tr><td><code>ULTRAMAN_HOME</code></td><td>Replaces <code>~/.ultraman</code>, where the vault, the trust list and the server&#39;s keys live.</td></tr>
 <tr><td><code>ULTRAMAN_LOAD_WORKERS</code></td><td>The default number of threads for a load (<code>--workers</code> wins).</td></tr>
 <tr><td><code>ULTRAMAN_NO_UPDATE_CHECK</code></td><td><code>1</code> turns off the daily check for a newer version.</td></tr>
@@ -184,6 +203,6 @@ ultraman run --collection shop --env staging</code></pre>
 <nav class="pager"><a rel="prev" href="mock.html"><small>Previous</small><span>Mock server</span></a><a rel="next" href="ci.html"><small>Next</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

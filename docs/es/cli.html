@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.7.1">
+<link rel="stylesheet" href="../../docs.css?v=1.8.3">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -145,7 +145,7 @@ ultraman run --collection shop --env staging</code></pre>
 <tbody>
 <tr><td><code>--target URL</code></td><td>Envía todo a otro origen en esta ejecución (<code>https://staging.example.com</code>, con un path base opcional, sin usuario, contraseña, <code>?</code> ni <code>#</code>).</td></tr>
 <tr><td><code>--overrides JSON</code></td><td>Reemplaza claves de primer nivel de la prueba en esta ejecución, escritas igual que en el YAML.</td></tr>
-<tr><td><code>--workers N</code></td><td>Genera la carga con N hilos (de 1 a 8). Por defecto, uno, o el valor de <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
+<tr><td><code>--workers N</code></td><td>Genera la carga con N hilos (de 1 a 8). Por defecto, hasta 4 (menos con menos núcleos o usuarios), o el valor de <code>ULTRAMAN_LOAD_WORKERS</code>.</td></tr>
 <tr><td><code>--output FILE</code></td><td>Escribe el reporte final en JSON.</td></tr>
 <tr><td><code>--html FILE</code></td><td>Escribe el reporte como una sola página autocontenida.</td></tr>
 <tr><td><code>--csv DIR</code></td><td>Escribe las series y los pasos como archivos CSV en esa carpeta.</td></tr>
@@ -161,6 +161,23 @@ ultraman run --collection shop --env staging</code></pre>
 <h2 id="secrets">Secretos <a class="self" href="#secrets" aria-label="Secretos">#</a></h2>
 <p>En tu máquina, <code>ultraman secret set api-key</code> guarda un secreto en la bóveda: te pide la contraseña maestra y el valor, sin mostrar ninguno de los dos en pantalla. Si el valor llega por un pipe (<code>echo &quot;$VALUE&quot; | ultraman secret set api-key</code>), se lee de la entrada estándar; la contraseña maestra sigue necesitando una terminal. Los nombres usan letras, dígitos, <code>_</code>, <code>.</code> y <code>-</code>. <code>secret list</code> muestra los nombres, <code>secret rm &lt;name&gt;</code> elimina uno (termina con 1 si no existe) y <code>secret password</code> cambia la contraseña maestra. Consulta <a href="security.html#vault">la bóveda</a>.</p>
 <p>En una máquina de build no hay bóveda. Pasa el secreto como una variable de entorno llamada <code>ULTRAMAN_SECRET_</code> seguida de su nombre en mayúsculas, con cada carácter que no sea letra ni dígito convertido en <code>_</code>: <code>api-key</code> se convierte en <code>ULTRAMAN_SECRET_API_KEY</code>. Tiene prioridad sobre la bóveda y no necesita contraseña. Sin <code>--yes</code>, un secreto solo va adonde se haya aprobado.</p>
+<h2 id="network-flags">Proxy y certificados de cliente <a class="self" href="#network-flags" aria-label="Proxy y certificados de cliente">#</a></h2>
+<p><code>run</code>, <code>run --load</code>, <code>compare</code>, <code>mock</code> y <code>serve</code> leen los <a href="requests.html#proxy">ajustes de red</a> de la computadora y aceptan estas opciones encima, solo para ese comando:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead><tr><th scope="col">Opción</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>--proxy-server URL</code> o <code>env</code> u <code>off</code></td><td>El proxy (<code>http:</code>, <code>https:</code> o <code>socks5:</code>, sin usuario ni contraseña en la dirección); <code>env</code> lee <code>HTTPS_PROXY</code> y <code>NO_PROXY</code>; <code>off</code> va directo. <code>mock</code> conserva <code>--proxy</code> para su propio destino de reenvío.</td></tr>
+<tr><td><code>--proxy-auth NAME</code></td><td>El valor de red que guarda la contraseña del proxy (mira abajo).</td></tr>
+<tr><td><code>--direct HOST,...</code></td><td>Hosts que no usan el proxy: un host exacto o un <code>.sufijo</code>.</td></tr>
+<tr><td><code>--client-cert HOST=CERT,KEY[,NAME]</code></td><td>Un certificado y una clave PEM para un host; <code>NAME</code> es el valor de red con la frase de contraseña de la clave. Repite la opción para más hosts.</td></tr>
+<tr><td><code>--system-ca</code></td><td>Confiar también en los certificados en que confía esta computadora.</td></tr>
+</tbody>
+</table></div>
+<p><code>ULTRAMAN_PROXY</code> funciona como <code>--proxy-server</code> en los comandos que ejecutan solicitudes (la opción gana; <code>serve</code> lo ignora). Ninguna opción lleva una contraseña: la contraseña del proxy y una frase de contraseña son valores de red, guardados aparte de los secretos.</p>
+<pre tabindex="0"><code>ultraman secret set --network corp-proxy
+ultraman run smoke --env staging --proxy-server http://egress.corp:3128 --proxy-auth corp-proxy</code></pre>
+<p><code>ultraman secret set --network &lt;name&gt;</code> guarda uno en la bóveda y <code>ultraman secret rm --network &lt;name&gt;</code> lo quita. En una máquina de compilación usa <code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code> (<a href="ci.html#proxy">CI</a>).</p>
+<p>Con cualquiera de estas opciones el comando se ejecuta en esa terminal, no en el Ultraman abierto sobre el proyecto, para que los ajustes de la ventana no se mezclen. Un proxy por <code>http:</code> o <code>socks5:</code> con contraseña imprime una línea que dice que la contraseña cruza la red legible. Una opción no válida termina con 2 y nombra la opción, nunca su valor.</p>
 <h2 id="oauth2">Iniciar sesión desde la terminal <a class="self" href="#oauth2" aria-label="Iniciar sesión desde la terminal">#</a></h2>
 <p>Cuando una ejecución necesita el inicio de sesión OAuth 2 de una persona y no hay uno, el comando no abre tu navegador. Imprime el host que lo pide, la dirección para iniciar sesión y &quot;Waiting for the sign-in&quot;, y tú abres la dirección; espera hasta 5 minutos (Ctrl+C lo detiene, sin enviar nada). El inicio de sesión se guarda en la bóveda de este equipo, como el de la ventana. En un entorno de producción pregunta <code>[y/N]</code> antes, cada vez, incluso con <code>--yes</code>.</p>
 <p>Sin terminal (CI, una tubería en ambos extremos), un inicio de sesión por navegador es exit 2 con el motivo, nunca una espera: inicia sesión una vez en una terminal, o usa el flujo de client credentials. Con la sesión ya iniciada también hace falta una terminal: el inicio de sesión está en la bóveda, y su contraseña maestra se escribe allí. Una request máquina a máquina no necesita iniciar sesión ni bóveda: define <code>ULTRAMAN_SECRET_&lt;NOMBRE&gt;</code> para su client secret (<a href="cli.html#secrets">secretos</a>).</p>
@@ -171,6 +188,8 @@ ultraman run --collection shop --env staging</code></pre>
 <thead><tr><th scope="col">Variable</th><th scope="col">Qué hace</th></tr></thead>
 <tbody>
 <tr><td><code>ULTRAMAN_SECRET_&lt;NAME&gt;</code></td><td>El valor de un secreto para este comando.</td></tr>
+<tr><td><code>ULTRAMAN_NETWORK_&lt;NAME&gt;</code></td><td>El valor de una entrada de red (la contraseña del proxy, la frase de contraseña de una clave) para este comando.</td></tr>
+<tr><td><code>ULTRAMAN_PROXY</code></td><td>Como <code>--proxy-server</code>.</td></tr>
 <tr><td><code>ULTRAMAN_HOME</code></td><td>Sustituye a <code>~/.ultraman</code>, donde están la bóveda, la lista de confianza y las claves del servidor.</td></tr>
 <tr><td><code>ULTRAMAN_LOAD_WORKERS</code></td><td>La cantidad de hilos por defecto para una carga (<code>--workers</code> tiene prioridad).</td></tr>
 <tr><td><code>ULTRAMAN_NO_UPDATE_CHECK</code></td><td><code>1</code> desactiva la comprobación diaria de versiones nuevas.</td></tr>
@@ -184,6 +203,6 @@ ultraman run --collection shop --env staging</code></pre>
 <nav class="pager"><a rel="prev" href="mock.html"><small>Anterior</small><span>Servidor mock</span></a><a rel="next" href="ci.html"><small>Siguiente</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.7.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>
