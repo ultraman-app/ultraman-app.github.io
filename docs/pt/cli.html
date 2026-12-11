@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -168,6 +168,7 @@ ultraman run --collection shop --env staging</code></pre>
 <tbody>
 <tr><td><code>--proxy-server URL</code> ou <code>env</code> ou <code>off</code></td><td>O proxy (<code>http:</code>, <code>https:</code> ou <code>socks5:</code>, sem usuário nem senha no endereço); <code>env</code> lê <code>HTTPS_PROXY</code> e <code>NO_PROXY</code>; <code>off</code> vai direto. <code>mock</code> mantém <code>--proxy</code> para o próprio destino de encaminhamento.</td></tr>
 <tr><td><code>--proxy-auth NAME</code></td><td>O valor de rede que guarda a senha do proxy (veja abaixo).</td></tr>
+<tr><td><code>--proxy-sign-in windows</code></td><td>Entra no proxy como você, com a sua conta do Windows (só Windows; não com <code>--proxy-auth</code>, não numa carga); <code>windows-ntlm</code> também permite NTLM com um proxy <code>http:</code>. Veja <a href="requests.html#proxy-windows-sign-in">o login do Windows</a>.</td></tr>
 <tr><td><code>--direct HOST,...</code></td><td>Hosts que não usam o proxy: um host exato ou um <code>.sufixo</code>.</td></tr>
 <tr><td><code>--client-cert HOST=CERT,KEY[,NAME]</code></td><td>Um certificado e uma chave PEM para um host; <code>NAME</code> é o valor de rede com a senha da chave. Repita a opção para mais hosts.</td></tr>
 <tr><td><code>--system-ca</code></td><td>Confiar também nos certificados em que este computador confia.</td></tr>
@@ -203,6 +204,6 @@ ultraman run smoke --env staging --proxy-server http://egress.corp:3128 --proxy-
 <nav class="pager"><a rel="prev" href="mock.html"><small>Anterior</small><span>Servidor mock</span></a><a rel="next" href="ci.html"><small>Seguinte</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

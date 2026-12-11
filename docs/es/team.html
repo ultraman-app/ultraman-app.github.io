@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/team.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -78,6 +78,25 @@
 <h2 id="sync">Sincronizar <a class="self" href="#sync" aria-label="Sincronizar">#</a></h2>
 <p>Si el proyecto está en un repo git con un remoto, la barra superior indica cuántos archivos faltan por sincronizar (&quot;2 cambios sin sincronizar&quot;) y ofrece <strong>Sincronizar</strong>. Guardar (Ctrl+S) solo escribe en tu disco; nada llega al remoto hasta que sincronizas.</p>
 <p>La sincronización toca seis carpetas, y solo esas: <code>ultraman/pipelines/</code>, <code>ultraman/blocks/</code>, <code>ultraman/envs/</code>, <code>ultraman/requests/</code> (las colecciones), <code>ultraman/load-tests/</code> y <code>ultraman/files/</code> (los archivos que envían las requests). Hace commit de ellas (el panel muestra los archivos y un mensaje que puedes editar), trae los cambios del remoto, los fusiona, hace push y recarga. El resto de tu repo, tus otros cambios sin commit y lo que tengas en staging quedan intactos. Usa el git de tu sistema y tus propias credenciales; la app nunca te pide una contraseña.</p>
+<p>El panel lista cada archivo que va a enviar, una fila por archivo, con su casilla marcada. Desmarca un archivo para dejarlo fuera de este envío: sigue modificado en tu disco, sin commit, y la fila dice &quot;fuera de este envío&quot;. <strong>Comparar</strong> muestra el archivo de tu disco frente al del remoto, y <strong>Descartar</strong> (la x) devuelve el archivo a la versión del repo después de preguntar; tu cambio queda en el historial del archivo. Un archivo que ya está en un commit tuyo sube marques lo que marques, así que su casilla es fija y no tiene Descartar.</p>
+<p>Si el remoto tiene commits que tocan el código de tu app (cualquier cosa fuera de esas seis carpetas), Sincronizar pregunta antes de fusionarlos: <strong>Sincronizar igual</strong> fusiona toda la rama, código incluido; <strong>Obtener solo los archivos de Ultraman</strong> abre Obtener lo último y deja el código para tu propio git; <strong>Cancelar</strong> no toca nada.</p>
+<h2 id="get-latest">Obtener lo último <a class="self" href="#get-latest" aria-label="Obtener lo último">#</a></h2>
+<p>Junto a <strong>Sincronizar</strong>, <strong>Obtener lo último</strong> trae lo que tus compañeros cambiaron en <code>ultraman/</code>, sin un <code>git pull</code> completo. El número de su botón (&quot;2 archivos más nuevos&quot;) sale del último fetch que hizo tu git; el botón no consulta la red por sí mismo.</p>
+<p>Al pulsarlo, Ultraman hace fetch y te muestra lo que vendría antes de tocar nada:</p>
+<ul>
+<li><strong>Vienen:</strong> archivos que solo otros cambiaron. Están marcados; desmarca los que no quieras todavía.</li>
+<li><strong>Cambiados aquí y allá:</strong> archivos que cambiaron tú y otros. Cada uno te pregunta: <strong>Quedarme con la mía</strong> o <strong>Tomar la de ellos</strong>, y <strong>Comparar</strong> muestra las dos versiones. Si no respondes, el archivo queda como el tuyo.</li>
+<li><strong>No se toman:</strong> archivos que no se pueden traer así, cada uno con su motivo (muy grande, lo escribe un filtro de git, un nombre que Windows no admite, etcétera). Tráelos con git. Si un <code>.gitattributes</code> cambió en el remoto, esa vez usa <code>git pull</code>.</li>
+</ul>
+<p><strong>Obtener</strong> escribe los archivos marcados. Solo cambian archivos de <code>ultraman/</code>: tu código, tu rama (HEAD) y tu servidor de desarrollo no se tocan. Los archivos quedan en el área de preparación de git con la versión del remoto, así que tu propio <code>git pull</code> de avance rápido pasa sin conflicto. El aviso que sigue trae <strong>Deshacer</strong>, que devuelve cada archivo a como estaba, salvo el que hayas editado después.</p>
+<p>Si haces pull con rebase, los archivos en el área de preparación detienen <code>git pull --rebase</code>. Abre el panel de Sincronizar y usa <strong>Devolver a git</strong>: los archivos tomados vuelven a la versión de tu rama y salen del área de preparación, y entonces tu pull corre limpio.</p>
+<h3 id="get-latest-safety">Qué te protege <a class="self" href="#get-latest-safety" aria-label="Qué te protege">#</a></h3>
+<ul>
+<li><strong>Tú:</strong> solo se escriben archivos de <code>ultraman/</code>; el resto de tu repo no se toca.</li>
+<li><strong>Tu equipo:</strong> no se envía nada: Obtener lo último solo lee lo que el remoto ya tiene.</li>
+<li><strong>Tú:</strong> los filtros y hooks de git no corren para estos archivos; un archivo que un filtro escribiría se deja para git.</li>
+<li><strong>Tú:</strong> cada versión que Obtener lo último reemplaza queda en el historial de ese archivo (<a href="team.html#history">el historial de un archivo</a>).</li>
+</ul>
 <h2 id="conflicts">Conflictos <a class="self" href="#conflicts" aria-label="Conflictos">#</a></h2>
 <p>Si una pipeline cambió tanto en tu disco como en el remoto, un diálogo muestra las dos versiones lado a lado, como pasos o como YAML. Elige <strong>Quedarme con la mía</strong>, <strong>Usar la del remoto</strong> o <strong>Quedarme con las dos</strong> (la tuya se guarda al lado como <code>&lt;nombre&gt;-mine</code>, igual para pipelines, requests, entornos, pruebas de carga y archivos copiados; nunca escribe encima de otro archivo). Esc cancela sin cambiar nada. Elijas lo que elijas, la versión que no quedó sigue en el <a href="team.html#history">historial del archivo</a>.</p>
 <h2 id="errors">Cuando falla la sincronización <a class="self" href="#errors" aria-label="Cuando falla la sincronización">#</a></h2>
@@ -124,6 +143,6 @@
 <nav class="pager"><a rel="prev" href="ci.html"><small>Anterior</small><span>CI</span></a><a rel="next" href="agents.html"><small>Siguiente</small><span>Agentes (MCP)</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/cli.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -168,6 +168,7 @@ ultraman run --collection shop --env staging</code></pre>
 <tbody>
 <tr><td><code>--proxy-server URL</code> o <code>env</code> u <code>off</code></td><td>El proxy (<code>http:</code>, <code>https:</code> o <code>socks5:</code>, sin usuario ni contraseña en la dirección); <code>env</code> lee <code>HTTPS_PROXY</code> y <code>NO_PROXY</code>; <code>off</code> va directo. <code>mock</code> conserva <code>--proxy</code> para su propio destino de reenvío.</td></tr>
 <tr><td><code>--proxy-auth NAME</code></td><td>El valor de red que guarda la contraseña del proxy (mira abajo).</td></tr>
+<tr><td><code>--proxy-sign-in windows</code></td><td>Inicia sesión en el proxy como tú, con tu cuenta de Windows (solo Windows; no con <code>--proxy-auth</code>, no en una carga); <code>windows-ntlm</code> también permite NTLM con un proxy <code>http:</code>. Mira <a href="requests.html#proxy-windows-sign-in">el inicio de sesión de Windows</a>.</td></tr>
 <tr><td><code>--direct HOST,...</code></td><td>Hosts que no usan el proxy: un host exacto o un <code>.sufijo</code>.</td></tr>
 <tr><td><code>--client-cert HOST=CERT,KEY[,NAME]</code></td><td>Un certificado y una clave PEM para un host; <code>NAME</code> es el valor de red con la frase de contraseña de la clave. Repite la opción para más hosts.</td></tr>
 <tr><td><code>--system-ca</code></td><td>Confiar también en los certificados en que confía esta computadora.</td></tr>
@@ -203,6 +204,6 @@ ultraman run smoke --env staging --proxy-server http://egress.corp:3128 --proxy-
 <nav class="pager"><a rel="prev" href="mock.html"><small>Anterior</small><span>Servidor mock</span></a><a rel="next" href="ci.html"><small>Siguiente</small><span>CI</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -247,6 +247,9 @@
 <thead><tr><th scope="col">Ves</th><th scope="col">Significa</th></tr></thead>
 <tbody>
 <tr><td>El proxy rechazó el inicio de sesión</td><td>El usuario o la contraseña son incorrectos. Revísalos en los ajustes de Red.</td></tr>
+<tr><td>El proxy pide tu inicio de sesión de Windows</td><td>Inicia sesión con tu cuenta de Windows (NTLM o Kerberos), no con una contraseña: marca <strong>Iniciar sesión como yo (Windows)</strong> (mira la parte siguiente).</td></tr>
+<tr><td>El inicio de sesión de Windows no pudo arrancar</td><td>Windows PowerShell puede estar bloqueado en esta computadora: usa un ayudante local (mira la parte siguiente).</td></tr>
+<tr><td>El proxy rechazó tu inicio de sesión de Windows</td><td>Tu cuenta puede no tener permiso para este proxy, o esta computadora no inició sesión en la red de tu empresa.</td></tr>
 <tr><td>Ultraman no pudo llegar al proxy</td><td>La dirección es incorrecta o el proxy está caído.</td></tr>
 <tr><td>El proxy rechazó conectarse a un host</td><td>El proxy bloquea ese host; el estado que respondió viene en el mensaje.</td></tr>
 <tr><td>Un host pide un certificado de cliente</td><td>Agrega uno para ese host en los ajustes de Red.</td></tr>
@@ -257,11 +260,14 @@
 </tbody>
 </table></div>
 <h3 id="proxy-windows-sign-in">Cuando el proxy pide un inicio de sesión de Windows <a class="self" href="#proxy-windows-sign-in" aria-label="Cuando el proxy pide un inicio de sesión de Windows">#</a></h3>
-<p>Por ahora Ultraman inicia sesión en un proxy con Basic (un usuario y una contraseña). Un proxy que pide un inicio de sesión de Windows (NTLM o Kerberos) necesita un pequeño ayudante local, como px, un proxy local que inicia sesión como tú. Ejecútalo y dale a Ultraman la dirección local del ayudante como su proxy.</p>
+<p>En Windows, marca <strong>Iniciar sesión como yo (Windows)</strong> debajo de la <strong>Dirección</strong> del proxy: Ultraman le pide a Windows que inicie sesión en el proxy como tú (Kerberos, o si no NTLM) cada vez que se conecta, así que no se escribe ni se guarda ningún usuario ni contraseña. En la terminal es <code>--proxy-sign-in windows</code>. Necesita un proxy <code>http:</code> o <code>https:</code> dado por su nombre completo (<code>proxy.empresa.com</code>, no <code>proxy</code> ni un nombre <code>.local</code>), nunca uno en esta computadora, y una prueba de carga todavía no lo usa: una carga con la casilla marcada se rechaza antes de enviar nada.</p>
+<p>Con un proxy <code>http:</code>, Ultraman inicia sesión solo con Kerberos: NTLM cruza la red como una respuesta que cualquiera en el camino podría tomar y descifrar, y ahí el proxy no tiene un certificado que pruebe quién es. Si tu proxy solo conoce NTLM, marca <strong>Este proxy solo conoce NTLM</strong> (<code>--proxy-sign-in windows-ntlm</code>), que avisa, o mejor, da la dirección <code>https:</code> del proxy.</p>
+<p>Ultraman inicia sesión a través de Windows PowerShell. Si tu empresa lo bloquea, o estás en macOS o Linux, usa un pequeño ayudante local como px: un proxy local que inicia sesión como tú. Ejecútalo y dale a Ultraman la dirección local del ayudante como su proxy (sin marcar la casilla).</p>
 <p>Para la terminal y el CI, mira <a href="cli.html#network-flags">las opciones de red</a> y <a href="ci.html#proxy">el proxy en CI</a>.</p>
 <h2 id="safety">Qué te mantiene a salvo <a class="self" href="#safety" aria-label="Qué te mantiene a salvo">#</a></h2>
 <p>La <a href="security.html#promise">promesa</a> rige aquí como en todas partes. Esto es lo que agrega esta parte:</p>
 <ul>
+<li><strong>Tú:</strong> <strong>Iniciar sesión como yo (Windows)</strong> responde solo al proxy de la configuración de red, nunca a un servidor al que envías, y nunca delega tu cuenta. Con <code>http:</code> responde solo con Kerberos, que solo el proxy real puede leer; NTLM ahí, que cualquiera que responda en la dirección del proxy podría tomar y descifrar, necesita <strong>Este proxy solo conoce NTLM</strong> y su aviso. Rechaza un nombre corto o <code>.local</code> y un proxy en esta computadora. Una dirección de proxy que te pasa otra persona sigue siendo una en la que inicias sesión: revísala antes de marcar la casilla.</li>
 <li><strong>Tú y tu equipo:</strong> un body de archivo solo sale sin preguntar si está en <code>ultraman/files/</code>; cualquier otro archivo pregunta antes. Consulta <a href="security.html#files">archivos</a>.</li>
 <li><strong>Tú:</strong> un valor leído con <code>.@json</code> es un valor de la respuesta: se oculta, y cuenta como el del secreto si un servidor lo devuelve tal cual o escrito con escapes, hasta seis niveles de profundidad (texto JSON dentro de texto JSON). Una verificación que lee un valor con ese eco se rechaza, y también un <code>exists</code> o <code>notExists</code> con <code>.@json</code> sobre una respuesta que devuelve uno.</li>
 <li><strong>Tú:</strong> un token OAuth 2 se queda en el almacén de secretos de este equipo, nunca en el proyecto ni en git, se guarda por la dirección del servidor y va solo a ese servidor. Comprueba el host que muestra el menú antes de abrir el navegador; un entorno de producción pregunta antes de cada apertura, y un inicio de sesión de otro proyecto se usa aquí solo después de tu sí. Una carpeta sin confianza nunca inicia sesión, y sin almacén de secretos la ventana te lleva a <strong>Secretos</strong>. Consulta <a href="security.html#stored">dónde se guarda cada cosa</a>.</li>
@@ -291,6 +297,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Anterior</small><span>Seguridad y consentimiento</span></a><a rel="next" href="pipelines.html"><small>Siguiente</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

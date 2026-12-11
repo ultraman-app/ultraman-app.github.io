@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/team.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -78,6 +78,25 @@
 <h2 id="sync">Sync <a class="self" href="#sync" aria-label="Sync">#</a></h2>
 <p>If the project is in a git repo with a remote, the top bar says how many files are left to sync (&quot;2 changes not synced&quot;) and offers <strong>Sync</strong>. Saving (Ctrl+S) only writes to your disk; nothing reaches the remote until you sync.</p>
 <p>Sync touches six folders, and only those: <code>ultraman/pipelines/</code>, <code>ultraman/blocks/</code>, <code>ultraman/envs/</code>, <code>ultraman/requests/</code> (the collections), <code>ultraman/load-tests/</code> and <code>ultraman/files/</code> (the files requests send). It commits them (the panel lists the files and a message you can edit), fetches the remote&#39;s changes, merges them, pushes and reloads. The rest of your repo, your other uncommitted changes and what you have staged are left alone. It uses your system&#39;s git and your own credentials; the app never asks for a password.</p>
+<p>The panel lists every file it will send, one row each, ticked. Untick a file to leave it out of this push: it stays modified on your disk, uncommitted, and the row says &quot;left out of this push&quot;. <strong>Diff</strong> shows the file on your disk against the remote&#39;s, and <strong>Discard</strong> (the x) puts the file back to the repo&#39;s version after asking; your change stays in the file&#39;s history. A file already in a commit of yours goes up whatever you tick, so its tick is fixed and it has no Discard.</p>
+<p>If the remote has commits that touch your app&#39;s code (anything outside those six folders), Sync asks before it merges them: <strong>Sync anyway</strong> merges the whole branch, code included; <strong>Get only Ultraman&#39;s files</strong> opens Get latest instead and leaves the code for your own git; <strong>Cancel</strong> touches nothing.</p>
+<h2 id="get-latest">Get latest <a class="self" href="#get-latest" aria-label="Get latest">#</a></h2>
+<p>Beside <strong>Sync</strong>, <strong>Get latest</strong> brings in what your teammates changed under <code>ultraman/</code>, without a full <code>git pull</code>. The count on its button (&quot;2 newer files&quot;) comes from the last fetch your git made; the button looks nothing up on the network by itself.</p>
+<p>Click it and Ultraman fetches, then shows what would come before it touches anything:</p>
+<ul>
+<li><strong>Coming:</strong> files only others changed. They are ticked; untick any you don&#39;t want yet.</li>
+<li><strong>Changed here and there:</strong> files you and others both changed. Each asks you: <strong>Keep mine</strong> or <strong>Take theirs</strong>, and <strong>Diff</strong> shows the two side by side. Left unanswered, a file stays as yours.</li>
+<li><strong>Not taken:</strong> files that can&#39;t be taken this way, each with its reason (too big, a git filter writes it, a name Windows can&#39;t hold, and so on). Get those with git. If a <code>.gitattributes</code> changed upstream, use <code>git pull</code> that time.</li>
+</ul>
+<p><strong>Get</strong> writes the ticked files. Only files under <code>ultraman/</code> change: your code, your branch (HEAD) and your dev server are not touched. The files are staged at the remote&#39;s version, so your own fast-forward <code>git pull</code> passes without a conflict. The toast that follows has <strong>Undo</strong>, which puts every file back as it was, except one you edited since.</p>
+<p>If you pull with rebase, staged files stop <code>git pull --rebase</code>. Open Sync&#39;s panel and use <strong>Hand back to git</strong>: the taken files return to your branch&#39;s version and leave the staging area, and then your pull runs clean.</p>
+<h3 id="get-latest-safety">What keeps you safe <a class="self" href="#get-latest-safety" aria-label="What keeps you safe">#</a></h3>
+<ul>
+<li><strong>You:</strong> only files under <code>ultraman/</code> are written; the rest of your repo is not touched.</li>
+<li><strong>Your team:</strong> nothing is sent: Get latest only reads what the remote already has.</li>
+<li><strong>You:</strong> git filters and hooks never run for these files; a file a filter would write is left for git.</li>
+<li><strong>You:</strong> every version Get latest replaces stays in that file&#39;s history (<a href="team.html#history">a file&#39;s history</a>).</li>
+</ul>
 <h2 id="conflicts">Conflicts <a class="self" href="#conflicts" aria-label="Conflicts">#</a></h2>
 <p>If a pipeline changed on your disk and on the remote, a dialog shows both versions side by side, as steps or as YAML. Choose <strong>Keep mine</strong>, <strong>Use the remote&#39;s</strong>, or <strong>Keep both</strong> (yours is saved beside it as <code>&lt;name&gt;-mine</code>, for pipelines, requests, environments, load tests and copied files alike; it never writes over another file). Esc cancels and changes nothing. Whatever you choose, the version that lost stays in the <a href="team.html#history">file&#39;s history</a>.</p>
 <h2 id="errors">When sync fails <a class="self" href="#errors" aria-label="When sync fails">#</a></h2>
@@ -124,6 +143,6 @@
 <nav class="pager"><a rel="prev" href="ci.html"><small>Previous</small><span>CI</span></a><a rel="next" href="agents.html"><small>Next</small><span>Agents (MCP)</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.8.3">
+<link rel="stylesheet" href="../../docs.css?v=1.9.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -247,6 +247,9 @@
 <thead><tr><th scope="col">You see</th><th scope="col">It means</th></tr></thead>
 <tbody>
 <tr><td>The proxy refused the sign-in</td><td>The user or password is wrong. Check them in Network settings.</td></tr>
+<tr><td>The proxy wants your Windows sign-in</td><td>It signs in with your Windows account (NTLM or Kerberos), not a password: tick <strong>Sign in as me (Windows)</strong> (see the next part).</td></tr>
+<tr><td>Windows sign-in couldn&#39;t start</td><td>Windows PowerShell may be blocked on this computer: use a local helper (see the next part).</td></tr>
+<tr><td>The proxy refused your Windows sign-in</td><td>Your account may not use this proxy, or this computer isn&#39;t signed in to your company&#39;s network.</td></tr>
 <tr><td>Ultraman couldn&#39;t reach the proxy</td><td>The address is wrong or the proxy is down.</td></tr>
 <tr><td>The proxy refused to connect to a host</td><td>The proxy blocks that host; the status it answered is in the message.</td></tr>
 <tr><td>A host asks for a client certificate</td><td>Add one for that host in Network settings.</td></tr>
@@ -257,11 +260,14 @@
 </tbody>
 </table></div>
 <h3 id="proxy-windows-sign-in">When the proxy wants a Windows sign-in <a class="self" href="#proxy-windows-sign-in" aria-label="When the proxy wants a Windows sign-in">#</a></h3>
-<p>For now Ultraman signs in to a proxy with Basic (a user and a password). A proxy that wants a Windows sign-in (NTLM or Kerberos) needs a small local helper, such as px, a local proxy that signs in as you. Run it, and give Ultraman the helper&#39;s local address as its proxy.</p>
+<p>On Windows, tick <strong>Sign in as me (Windows)</strong> under the proxy&#39;s <strong>Address</strong>: Ultraman asks Windows to sign in to the proxy as you (Kerberos, else NTLM) each time it connects, so no user or password is typed or kept. In the terminal it is <code>--proxy-sign-in windows</code>. It needs an <code>http:</code> or <code>https:</code> proxy given by its full name (<code>proxy.company.com</code>, not <code>proxy</code> or a <code>.local</code> name), never one on this computer, and a load test doesn&#39;t use it yet: a load with it on is refused before anything is sent.</p>
+<p>Over an <code>http:</code> proxy Ultraman signs in with Kerberos only: NTLM crosses the network as an answer anyone on the way could take and crack, and a proxy has no certificate there to prove who it is. If your proxy only knows NTLM, tick <strong>This proxy only knows NTLM</strong> (<code>--proxy-sign-in windows-ntlm</code>), which warns, or better, give the proxy&#39;s <code>https:</code> address.</p>
+<p>Ultraman signs in through Windows PowerShell. If your company blocks it, or you are on macOS or Linux, use a small local helper such as px instead: a local proxy that signs in as you. Run it, and give Ultraman the helper&#39;s local address as its proxy (no tick needed).</p>
 <p>For the terminal and CI, see <a href="cli.html#network-flags">the network flags</a> and <a href="ci.html#proxy">the proxy in CI</a>.</p>
 <h2 id="safety">What keeps you safe <a class="self" href="#safety" aria-label="What keeps you safe">#</a></h2>
 <p>The <a href="security.html#promise">promise</a> applies here as everywhere. What this part adds:</p>
 <ul>
+<li><strong>You:</strong> <strong>Sign in as me (Windows)</strong> answers only the proxy in Network settings, never a server you send to, and never delegates your account. Over <code>http:</code> it answers with Kerberos only, which only the real proxy can read; NTLM there, which anyone answering at the proxy&#39;s address could take and crack, needs <strong>This proxy only knows NTLM</strong> and its warning. It refuses a short or <code>.local</code> name and a proxy on this computer. A proxy address someone else gives you is still one you sign in to: check it before you tick.</li>
 <li><strong>You and your team:</strong> a file body goes unasked only from <code>ultraman/files/</code>; any other file asks first. See <a href="security.html#files">files</a>.</li>
 <li><strong>You:</strong> a value read through <code>.@json</code> is a value of the answer: it is redacted, and it counts as the secret&#39;s when a server echoes one as it is or written with escapes, up to six levels deep (JSON text inside JSON text). A check that reads a value holding the echo is refused, and so is an <code>exists</code> or <code>notExists</code> through <code>.@json</code> on an answer that echoes one.</li>
 <li><strong>You:</strong> an OAuth 2 token stays in this computer&#39;s secret store, never in the project and never in git, is kept by the server&#39;s address and goes only to that server. Check the host the menu shows before you open the browser; a production environment asks before every opening, and a sign-in from another project is used here only after your yes. An untrusted folder never signs in, and with no secret store the window sends you to <strong>Secrets</strong>. See <a href="security.html#stored">where things are stored</a>.</li>
@@ -291,6 +297,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Previous</small><span>Security and consent</span></a><a rel="next" href="pipelines.html"><small>Next</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.8.3</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
