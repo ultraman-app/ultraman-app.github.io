@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/faq.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.9.0">
+<link rel="stylesheet" href="../../docs.css?v=1.10.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -107,7 +107,7 @@
 <h3 id="permissions">Who can see and change our tests? <a class="self" href="#permissions" aria-label="Who can see and change our tests?">#</a></h3>
 <p>Whoever can read or write your git repo: Ultraman has no accounts, roles or workspaces of its own. Changes to tests reach the team through <strong>Sync</strong> and review as pull requests. Secrets are never synced: each person keeps their own in their own vault. See <a href="team.html">Working as a team</a>.</p>
 <h3 id="conflicts">What happens when two of us change the same pipeline? <a class="self" href="#conflicts" aria-label="What happens when two of us change the same pipeline?">#</a></h3>
-<p><strong>Sync</strong> shows both versions side by side, as steps or as YAML, and you choose <strong>Keep mine</strong>, <strong>Use the remote&#39;s</strong> or <strong>Keep both</strong>. Esc cancels and changes nothing, and the version that lost stays in the file&#39;s history. See <a href="team.html#conflicts">Conflicts</a>.</p>
+<p><strong>Sync</strong> shows both versions side by side, as steps or as YAML, and you choose <strong>Keep mine</strong>, <strong>Take theirs</strong> or <strong>Keep both</strong>. Esc cancels and changes nothing, and the version that lost stays in the file&#39;s history. See <a href="team.html#conflicts">Conflicts</a>.</p>
 <h3 id="ci">Does it work in CI? <a class="self" href="#ci" aria-label="Does it work in CI?">#</a></h3>
 <p>Yes. <code>ultraman run</code> runs pipelines, collections or load tests, writes a JUnit report, and exits with 0 (passed), 1 (a check or threshold failed) or 2 (it couldn&#39;t run). On GitHub, the action <code>ultraman-app/run-action@v1</code> installs and runs it; on other systems, install the CLI alone. A runner has no vault: secrets come from <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> environment variables. See <a href="ci.html">CI</a>.</p>
 <h2 id="load-questions">Load <a class="self" href="#load-questions" aria-label="Load">#</a></h2>
@@ -118,6 +118,6 @@
 <nav class="pager"><a rel="prev" href="coming-from.html"><small>Previous</small><span>Coming from another tool</span></a><a rel="next" href="security-history.html"><small>Next</small><span>Security history</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

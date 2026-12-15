@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.9.0">
+<link rel="stylesheet" href="../../docs.css?v=1.10.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -226,6 +226,11 @@ finally:
 <p>Quando uma execução falha, <strong>Executar a partir do passo N</strong> aparece na linha de falha da faixa, e a linha que falhou tem um ícone <strong>executar a partir daqui</strong> que faz o mesmo. Ele executa a pipeline de novo a partir desse passo: os passos anteriores não são enviados outra vez e seus valores da última execução são reaproveitados (aparecem &quot;da última execução&quot;). A faixa diz &quot;a partir do passo 3&quot; e conta só os passos que rodaram, por exemplo &quot;a partir do passo 3 · 4 passos · …&quot;.</p>
 <p>Os valores ficam 30 minutos, só na memória: bloquear o cofre ou reiniciar o Ultraman os esquece, e então a janela pede para executar a pipeline inteira. Ela pede o mesmo se você mudou um passo anterior ao escolhido, escolheu outro ambiente ou um stream foi aberto antes. Um token criado por um passo anterior pode ter expirado; se for o caso, execute a pipeline inteira. Se a limpeza da execução que falhou já rodou, o que ela apagou continua apagado, e a faixa avisa.</p>
 <p>Executar a partir daqui é só da janela: o terminal e o agente executam pipelines inteiras.</p>
+<h2 id="step-history">Como um passo foi antes <a class="self" href="#step-history" aria-label="Como um passo foi antes">#</a></h2>
+<p>Selecione um passo e o inspetor mostra como ele foi nas <strong>últimas 10 execuções</strong> do ambiente que você tem aberto: um ponto por execução, a mais antiga à esquerda (um disco se passou, um quadrado se falhou), e uma frase como &quot;Falhou em 2 das últimas 6 execuções em local&quot;. Um ponto abre essa execução. Cada ambiente tem o seu próprio histórico, então um passo que só falha em staging diz isso lá e em nenhum outro lugar.</p>
+<p>Um passo que passa e falha alternadamente recebe uma <strong>marca de instável</strong> (uma pequena onda quadrada) depois do seu tempo na Lista, no chip de um check e na sua caixa do Diagrama. Passe o cursor sobre ela para ver a mesma frase. São necessárias pelo menos 3 execuções contadas, com o resultado mudando pelo menos duas vezes.</p>
+<p>O que conta: uma execução em que o passo passou ou falhou. Um passo pulado, o passo que um <strong>Stop</strong> interrompeu e uma execução que nunca chegou ao passo não contam; uma execução retomada a partir de um passo que falhou conta para os passos que ela executou. Um passo com nome mantém seu histórico quando você insere ou move outros passos ao redor; renomeá-lo começa um histórico novo, e renomear de volta encontra o antigo. Um passo sem nome (um check, uma espera) segue o passo com nome logo acima dele: renomear esse passo, ou pôr outro passo com nome entre os dois, começa um histórico novo. Os passos de limpeza não mostram histórico.</p>
+<p>Os históricos vêm das execuções salvas nesta máquina (<code>ultraman/runs/</code>), que são pessoais e não são sincronizadas com o git, então as execuções de um colega não estão nas suas. Só o resultado, o tempo e o código de status de cada passo são lidos, nunca um corpo nem um valor.</p>
 <h2 id="blocks">Blocos <a class="self" href="#blocks" aria-label="Blocos">#</a></h2>
 <p>Um bloco é uma pipeline feita para ser reaproveitada: um login, uma preparação. Ele declara <code>inputs</code> e <code>exports</code>. Uma pipeline executa o bloco com <code>use: login</code> e recebe os exports dele como variáveis.</p>
 <h2 id="helpers">Ajudantes <a class="self" href="#helpers" aria-label="Ajudantes">#</a></h2>
@@ -262,6 +267,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Anterior</small><span>Requests</span></a><a rel="next" href="load.html"><small>Seguinte</small><span>Carga</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.9.0">
+<link rel="stylesheet" href="../../docs.css?v=1.10.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -94,6 +94,7 @@
 <tr><td>A medida</td><td>tus propias etapas</td></tr>
 </tbody>
 </table></div>
+<p>Los usuarios que una prueba tiene desde su primer momento (los de Constante, la base de un pico) arrancan repartidos parejo en el primer segundo, no todos en el mismo instante, para que un servidor chico no se ahogue con el arranque; ese segundo cuenta en el tiempo de la prueba. Una rampa sigue su rampa, y el pico de un Pico llega de golpe.</p>
 <p><strong>Usuarios</strong> (un modelo cerrado) responde a &quot;¿aguanta esta cantidad de gente?&quot;. <strong>Tasa de arribo</strong> (un modelo abierto) responde a &quot;¿aguanta este tráfico?&quot;: si la API se vuelve lenta, los arribos siguen llegando, como en producción.</p>
 <p>Con tasa de arribo, cada arribo es un usuario nuevo que ejecuta una iteración. El <strong>máximo de usuarios</strong> (<code>maxUsers</code>; 100 si la prueba no indica otra cosa, 1000 como máximo) es cuántos pueden estar activos a la vez. Un arribo que los encuentra a todos ocupados se <strong>descarta</strong>, nunca se pone en cola, y el reporte lo cuenta. Si se descarta más del 1% de los arribos, el veredicto dice que no se alcanzó la tasa. En ese caso el reporte muestra dos latencias: el <strong>tiempo de servicio</strong> (desde el envío hasta la respuesta) y el <strong>tiempo de respuesta</strong>, contado desde el momento en que tocaba el arribo, así que también refleja un arranque lento de esta computadora.</p>
 <h2 id="per-user">Por usuario <a class="self" href="#per-user" aria-label="Por usuario">#</a></h2>
@@ -176,6 +177,6 @@
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Siguiente</small><span>Entornos y secretos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

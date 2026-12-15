@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/faq.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.9.0">
+<link rel="stylesheet" href="../../docs.css?v=1.10.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -107,7 +107,7 @@
 <h3 id="permissions">¿Quién puede ver y modificar nuestras pruebas? <a class="self" href="#permissions" aria-label="¿Quién puede ver y modificar nuestras pruebas?">#</a></h3>
 <p>Quien pueda leer o escribir en tu repo git: Ultraman no tiene cuentas, roles ni workspaces propios. Los cambios en las pruebas llegan al equipo con <strong>Sincronizar</strong> y se revisan como pull requests. Los secretos nunca se sincronizan: cada persona guarda los suyos en su propia bóveda. Consulta <a href="team.html">Trabajar en equipo</a>.</p>
 <h3 id="conflicts">¿Qué pasa si dos personas cambiamos la misma pipeline? <a class="self" href="#conflicts" aria-label="¿Qué pasa si dos personas cambiamos la misma pipeline?">#</a></h3>
-<p><strong>Sincronizar</strong> muestra las dos versiones lado a lado, como pasos o como YAML, y eliges <strong>Quedarme con la mía</strong>, <strong>Usar la del remoto</strong> o <strong>Quedarme con las dos</strong>. Esc cancela sin cambiar nada, y la versión que no quedó sigue en el historial del archivo. Consulta <a href="team.html#conflicts">Conflictos</a>.</p>
+<p><strong>Sincronizar</strong> muestra las dos versiones lado a lado, como pasos o como YAML, y eliges <strong>Quedarme con la mía</strong>, <strong>Tomar la de ellos</strong> o <strong>Quedarme con las dos</strong>. Esc cancela sin cambiar nada, y la versión que no quedó sigue en el historial del archivo. Consulta <a href="team.html#conflicts">Conflictos</a>.</p>
 <h3 id="ci">¿Funciona en CI? <a class="self" href="#ci" aria-label="¿Funciona en CI?">#</a></h3>
 <p>Sí. <code>ultraman run</code> ejecuta pipelines, colecciones o pruebas de carga, escribe un reporte JUnit y termina con 0 (pasó), 1 (falló un check o un umbral) o 2 (no pudo ejecutarse). En GitHub, la action <code>ultraman-app/run-action@v1</code> lo instala y lo ejecuta; en otros sistemas, instala solo la CLI. Un runner no tiene bóveda: los secretos llegan por variables de entorno <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>. Consulta <a href="ci.html">CI</a>.</p>
 <h2 id="load-questions">Carga <a class="self" href="#load-questions" aria-label="Carga">#</a></h2>
@@ -118,6 +118,6 @@
 <nav class="pager"><a rel="prev" href="coming-from.html"><small>Anterior</small><span>Si vienes de otra herramienta</span></a><a rel="next" href="security-history.html"><small>Siguiente</small><span>Historial de seguridad</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

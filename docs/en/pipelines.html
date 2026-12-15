@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.9.0">
+<link rel="stylesheet" href="../../docs.css?v=1.10.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -226,6 +226,11 @@ finally:
 <p>When a run fails, <strong>Run from step N</strong> appears on the strip&#39;s failure line, and the failed row has a <strong>run from here</strong> icon that does the same. It runs the pipeline again from that step: the steps before it are not sent again, and their values are reused from the last run (they show &quot;from the last run&quot;). The strip says &quot;from step 3&quot; and counts only the steps that ran, for example &quot;from step 3 · 4 steps · …&quot;.</p>
 <p>The values are kept for 30 minutes, in memory only: locking the vault or restarting Ultraman forgets them, and then the window asks you to run the whole pipeline. It asks the same if you changed a step before the one you chose, picked another environment, or a stream was opened before it. A token made by an earlier step may have expired by now; if so, run the whole pipeline. When the failed run&#39;s cleanup already ran, what it removed is still gone, and the strip says so.</p>
 <p>Run from here is the window&#39;s only: the terminal and the agent run whole pipelines.</p>
+<h2 id="step-history">How a step did before <a class="self" href="#step-history" aria-label="How a step did before">#</a></h2>
+<p>Select a step and the inspector shows how it did in the <strong>last 10 runs</strong> in the environment you have open: one dot per run, oldest on the left (a disc for passed, a square for failed), and a sentence such as &quot;Failed 2 of the last 6 runs in local&quot;. A dot opens that run. Each environment has its own history, so a step that only fails in staging says so there and nowhere else.</p>
+<p>A step that passes and fails in turn gets a <strong>flaky mark</strong> (a small square wave) after its time in the List, on a check&#39;s chip, and on its box in the Diagram. Hover it for the same sentence. It needs at least 3 counted runs, with the outcome changing at least twice.</p>
+<p>What counts: a run where the step passed or failed. A step that was skipped, the step a <strong>Stop</strong> cut short, and a run that never reached the step don&#39;t count; a run resumed from a failed step counts for the steps it ran. A named step keeps its history when you insert or move other steps around it; renaming it starts a new history, and renaming it back finds the old one. A step without a name (a check, a wait) follows the named step just above it: renaming that step, or putting another named step between them, starts a new history. Cleanup steps show no history.</p>
+<p>The histories come from the runs saved on this machine (<code>ultraman/runs/</code>), which are personal and not synced with git, so a teammate&#39;s runs are not in yours. Only each step&#39;s outcome, time and status code are read, never a body or a value.</p>
 <h2 id="blocks">Blocks <a class="self" href="#blocks" aria-label="Blocks">#</a></h2>
 <p>A block is a pipeline meant to be reused: a login, a setup. It declares <code>inputs</code> and <code>exports</code>. A pipeline runs it with <code>use: login</code>, and gets its exports as variables.</p>
 <h2 id="helpers">Helpers <a class="self" href="#helpers" aria-label="Helpers">#</a></h2>
@@ -262,6 +267,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Previous</small><span>Requests</span></a><a rel="next" href="load.html"><small>Next</small><span>Load</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.9.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
