@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://ultraman-app.github.io/docs/en/reference.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -237,7 +237,7 @@ finally: [ ... ]                  # steps that run after `steps` whatever happen
 
 - close: gql                     # completes what&#39;s left and closes the socket</code></pre>
 <h3 id="mcp-calls">MCP calls <a class="self" href="#mcp-calls" aria-label="MCP calls">#</a></h3>
-<p>A request whose body is <code>mcp:</code> calls an MCP server over HTTP (Streamable HTTP, JSON or an event stream per answer). It is a POST (no other <code>method</code>), and it takes headers, <code>auth</code>, <code>options</code> and the consent rules of any request. The body names exactly one of three verbs: <code>tool</code> (with <code>arguments</code>, a map; templates inside strings, like <code>json:</code>), <code>resource</code> (a URI, which can hold <code>{{variables}}</code>) or <code>prompt</code> (with <code>arguments</code>, a map of strings). <code>allowErrors: true</code> goes with a tool only: a tool&#39;s <code>isError</code> answer passes instead of failing the step. A tool or prompt name is any text of at most 128 characters with no control character and no <code>{{</code>; a resource URI is non-empty text.</p>
+<p>A request whose body is <code>mcp:</code> calls an MCP server over HTTP (Streamable HTTP, JSON or an event stream per answer). It is a POST (no other <code>method</code>), and it takes headers, <code>auth</code>, <code>options</code> and the consent rules of any request. The body names exactly one of three verbs: <code>tool</code> (with <code>arguments</code>, a map; templates inside strings, like <code>json:</code>), <code>resource</code> (a URI, which can hold <code>{{variables}}</code>) or <code>prompt</code> (with <code>arguments</code>, a map of strings). <code>allowErrors: true</code> goes with a tool only: a tool&#39;s <code>isError</code> answer passes instead of failing the step. <code>errorPath</code> goes with a tool only too: a path into the result that starts with <code>$</code> (like <code>$.structuredContent.hasError</code>); a server that flags its errors there, instead of in <code>isError</code>, fails the step the same way when the path reads <code>true</code>. A tool or prompt name is any text of at most 128 characters with no control character and no <code>{{</code>; a resource URI is non-empty text.</p>
 <pre tabindex="0"><code>- request: search customer
   method: POST
   path: /mcp                     # the server&#39;s address after the host
@@ -246,6 +246,7 @@ finally: [ ... ]                  # steps that run after `steps` whatever happen
     tool: search_customer
     arguments: { query: &quot;{{email}}&quot;, limit: 10 }
     allowErrors: true            # optional (tools only): an isError result doesn&#39;t fail the step
+    errorPath: $.structuredContent.hasError   # optional (tools only): the server&#39;s own error flag; only `true` counts; wins over the collection&#39;s
     protocol: auto               # optional: auto (default) or 2026-07-28, 2025-11-25, 2025-06-18, 2025-03-26; wins over the collection&#39;s
 
 - request: customer card
@@ -265,7 +266,7 @@ finally: [ ... ]                  # steps that run after `steps` whatever happen
 - extract: first_customer         # a tool that answers JSON as text: .@json reads inside the text
   from: $search customer
   path: $.content[0].text.@json.customers[0].id</code></pre>
-<p><strong>The response a step reads</strong> is the JSON-RPC <code>result</code>, unwrapped from the envelope and from any event stream: for a tool, <code>content</code> (a list of blocks: text, image, embedded resource), <code>structuredContent</code> when the tool has one, and <code>isError</code>; for a resource, <code>contents</code>; for a prompt, <code>messages</code>. The status stays the HTTP status. A JSON-RPC error fails the step (<code>MCP error &lt;code&gt;: &lt;message&gt;</code>), and so does <code>isError: true</code> unless <code>allowErrors</code>. The session (one per server per run, opened at the first call and ended at the run&#39;s end) belongs to the engine: its id is never shown or saved. In 2026-07-28 there is no session at all. Where the server bends the standard and one reading is safe, the step passes with a note; otherwise it fails naming the fault.</p>
+<p><strong>The response a step reads</strong> is the JSON-RPC <code>result</code>, unwrapped from the envelope and from any event stream: for a tool, <code>content</code> (a list of blocks: text, image, embedded resource), <code>structuredContent</code> when the tool has one, and <code>isError</code>; for a resource, <code>contents</code>; for a prompt, <code>messages</code>. The status stays the HTTP status. A JSON-RPC error fails the step (<code>MCP error &lt;code&gt;: &lt;message&gt;</code>), and so does <code>isError: true</code>, or <code>true</code> at the step&#39;s <code>errorPath</code>, unless <code>allowErrors</code>. The session (one per server per run, opened at the first call and ended at the run&#39;s end) belongs to the engine: its id is never shown or saved. In 2026-07-28 there is no session at all. Where the server bends the standard and one reading is safe, the step passes with a note; otherwise it fails naming the fault.</p>
 <p><strong>`.@json`: a path inside a JSON text.</strong> A tool often answers JSON as a string in <code>content[0].text</code>. In a path, <code>.@json</code> parses the string found so far and goes on inside it: <code>$.content[0].text.@json.customers[0].id</code>.</p>
 <ul>
 <li>Only the dot form is the operator; a key really named <code>@json</code> is written <code>[&#39;@json&#39;]</code>. It can repeat (JSON inside JSON) and can follow <code>[*]</code>: the items that don&#39;t parse are skipped. A text that is a bare scalar (<code>&#39;5&#39;</code> gives 5) works on its own but has nothing deeper.</li>
@@ -300,10 +301,13 @@ auth: { bearer: &quot;{{token}}&quot; }     # optional, like a pipeline&#39;s
 headers: { x-tenant: acme }       # optional
 variables: { user: ana }          # starting values for {{user}}
 contract: { openapi: files/shop.yaml, mode: warn }   # optional: the OpenAPI spec its answers are checked against (a
-                                  # file under files/, a path on the host or a URL); strict fails a run&#39;s step
+                                  # file under files/, a path on the host or a URL); strict fails a run&#39;s step;
+                                  # `from`: optional, the http(s) address the document was read from, written by a URL
+                                  # import or update; Update from the spec offers it again. It is a prefill only,
+                                  # never fetched by itself
 graphql: { schema: files/shop.graphql, subscriptions: /graphql/ws }   # optional: the schema its GraphQL requests use (a file
                                   # under files/) and where its subscriptions open their socket (default: the request&#39;s path)
-mcp: { path: /mcp, protocol: 2026-07-28, schema: files/shop.mcp.json }   # optional (protocol: auto or a version; a request&#39;s own wins): a collection imported from an MCP server: its address on the host and the
+mcp: { path: /mcp, protocol: 2026-07-28, errorPath: $.structuredContent.hasError, schema: files/shop.mcp.json }   # optional (protocol: auto or a version; errorPath: where the server&#39;s tools flag their own errors, tools only; a request&#39;s own wins): a collection imported from an MCP server: its address on the host and the
                                   # server&#39;s last lists (tools, resources, prompts) that the name completion reads; Update from the server asks there</code></pre>
 <p>A request, <code>ultraman/requests/&lt;collection&gt;/&lt;folders…&gt;/&lt;id&gt;.yaml</code> (save_request takes this whole file):</p>
 <pre tabindex="0"><code>request: me                       # its id comes from this name
@@ -386,6 +390,6 @@ apdex: { satisfied: 300ms, tolerating: 1200ms }   # or apdex: true</code></pre>
 <nav class="pager"><a rel="prev" href="security-history.html"><small>Previous</small><span>Security history</span></a><span></span></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

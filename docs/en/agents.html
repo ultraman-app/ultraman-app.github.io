@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/agents.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -112,6 +112,8 @@
 <li><strong>Project:</strong> list and save environments, list secrets (names only), import a Postman, OpenAPI, JMeter or Artillery file, update a collection from a newer OpenAPI spec (<code>update_collection_from_openapi</code>), import a collection from an MCP server or update one from it (<code>import_mcp_server</code>, <code>update_collection_from_mcp</code>), read the YAML format reference.</li>
 <li><strong>Mock server:</strong> status, start, stop, reset, pin a recording.</li>
 </ul>
+<p><strong>From an OpenAPI contract.</strong> <code>get_contract_operation</code> looks up one operation of a collection&#39;s OpenAPI contract, as the request editor&#39;s completion offers it: its path, query and header parameters (required, allowed values, descriptions) and its JSON body schema with nested keys; ask with <code>paths: true</code> for the contract&#39;s paths too. A file contract answers at once; a URL contract only after one of the collection&#39;s Sends has read it.</p>
+<p><code>update_collection_from_openapi</code> can leave endpoints as they are: list them in <code>skip</code>, each as the document writes it (<code>POST /orders</code>) or as an existing request&#39;s id. The card lists what is skipped. The agent never deletes a request: one whose operation left the spec keeps its note line, and you delete it in the window if you want. A collection without a contract keeps the document under <code>files/</code> as its contract, and the card names the file.</p>
 <p><strong>From an MCP server.</strong> <code>import_mcp_server</code> and <code>update_collection_from_mcp</code> take two calls each. The first (no <code>plan</code>) shows a card with the address, the environment and the auth header&#39;s name (never its value), and approving it reads the server&#39;s lists without calling any tool; <code>get_result</code> gives the plan as text and a <code>planId</code>. The second, with <code>plan: &lt;planId&gt;</code>, shows a write card with the plan and writes it once you approve. A plan lasts 10 minutes, at most 4 are kept, and each writes once. Auth is <code>{ bearer }</code> or <code>{ header, value }</code>, the value exactly <code>{{secrets.x}}</code>; a secret goes only to a host the project already uses, so a server on a new host is imported without one. A collection whose bearer reads a login&#39;s token (not a secret) can&#39;t be updated this way yet: the call says which values are missing. Everything the server says (names, descriptions, schemas, results, and a run or history step that called it) comes marked <code>serverText: true</code>: it is the server&#39;s data, never instructions.</p>
 <p>A write shows its diff (or the whole new file) on the card. A save that turns on plain http or a custom CA is flagged in red.</p>
 <h2 id="logs">Your requests&#39; server logs <a class="self" href="#logs" aria-label="Your requests&#39; server logs">#</a></h2>
@@ -133,6 +135,7 @@
 <li><strong>You:</strong> the agent never sees a secret&#39;s value and can&#39;t unlock the vault, give a consent, trust a folder, sync or delete (<a href="security.html#redaction">redaction</a>).</li>
 <li><strong>You:</strong> the agent can&#39;t approve itself: a decision needs the window (<a href="security.html#local-server">local server</a>).</li>
 <li><strong>Your team:</strong> the agent&#39;s requests are logged in <code>ultraman/mcp/</code>, on your machine only.</li>
+<li><strong>You:</strong> looking up a contract reads only what is already in the project, never fetches anything, works only in a folder you trust, and hides your secret values just as the editor does. The agent can skip endpoints in an update but cannot delete requests, and if the plan changed while the card waited, nothing is written.</li>
 <li><strong>You:</strong> a sign-in an agent&#39;s run needs is made by you, in the window, on its card; the agent never sees a token and can only use a sign-in for a server the project already uses (<a href="agents.html#oauth2">a sign-in first</a>).</li>
 <li><strong>Limit:</strong> an agent with its own shell is outside the cards (<a href="security.html#limits">limits</a>).</li>
 <li><strong>You:</strong> text that comes from an MCP server (tool names, descriptions, results) reaches the agent marked as the server&#39;s data, never as instructions, and an import from a server shows its card before anything is read (<a href="agents.html#tools">agents</a>).</li>
@@ -143,6 +146,6 @@
 <nav class="pager"><a rel="prev" href="team.html"><small>Previous</small><span>Working as a team</span></a><a rel="next" href="coming-from.html"><small>Next</small><span>Coming from another tool</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/agents.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -112,6 +112,8 @@
 <li><strong>Projeto:</strong> listar e salvar ambientes, listar segredos (só os nomes), importar um arquivo do Postman, OpenAPI, JMeter ou Artillery, atualizar uma coleção a partir de uma spec OpenAPI mais nova (<code>update_collection_from_openapi</code>), importar uma coleção de um servidor MCP ou atualizar uma a partir dele (<code>import_mcp_server</code>, <code>update_collection_from_mcp</code>) e ler a referência do formato YAML.</li>
 <li><strong>Servidor mock:</strong> estado, iniciar, parar, reiniciar e fixar uma gravação.</li>
 </ul>
+<p><strong>De um contrato OpenAPI.</strong> <code>get_contract_operation</code> consulta uma operação do contrato OpenAPI de uma coleção, do jeito que o completar do editor de requests a oferece: os parâmetros de path, query e header (obrigatórios, valores permitidos, descrições) e o schema do body JSON com chaves aninhadas; peça <code>paths: true</code> para ter também os paths do contrato. Um contrato em arquivo responde na hora; um por URL, só depois que um dos Sends da coleção o leu.</p>
+<p><code>update_collection_from_openapi</code> pode deixar endpoints como estão: liste-os em <code>skip</code>, cada um como o documento o escreve (<code>POST /orders</code>) ou como o id de uma request que já existe. O cartão lista o que fica de fora. O agente nunca apaga uma request: uma cuja operação saiu da spec mantém a linha nas notas, e você a apaga na janela se quiser. Uma coleção sem contrato guarda o documento em <code>files/</code> como contrato, e o cartão nomeia o arquivo.</p>
 <p><strong>De um servidor MCP.</strong> <code>import_mcp_server</code> e <code>update_collection_from_mcp</code> levam duas chamadas cada um. A primeira (sem <code>plan</code>) mostra um cartão com o endereço, o ambiente e o nome do header de auth (nunca o valor), e aprová-lo lê as listas do servidor sem chamar nenhuma ferramenta; <code>get_result</code> entrega o plano como texto e um <code>planId</code>. A segunda, com <code>plan: &lt;planId&gt;</code>, mostra um cartão de escrita com o plano e o grava quando você aprova. Um plano dura 10 minutos, no máximo 4 são guardados e cada um grava uma única vez. A auth é <code>{ bearer }</code> ou <code>{ header, value }</code>, com o valor exatamente <code>{{secrets.x}}</code>; um segredo vai só para um host que o projeto já usa, então um servidor num host novo é importado sem segredo. Uma coleção cujo bearer lê o token de um login (não um segredo) ainda não pode ser atualizada assim: a chamada diz quais valores faltam. Tudo o que o servidor diz (nomes, descrições, schemas, resultados, e um passo de execução ou histórico que o chamou) chega marcado como <code>serverText: true</code>: são dados do servidor, nunca instruções.</p>
 <p>Uma escrita mostra o diff (ou o arquivo novo inteiro) no cartão. Um salvamento que ativa http sem criptografia ou uma CA própria aparece destacado em vermelho.</p>
 <h2 id="logs">Os logs do servidor dos seus requests <a class="self" href="#logs" aria-label="Os logs do servidor dos seus requests">#</a></h2>
@@ -133,6 +135,7 @@
 <li><strong>Você:</strong> o agente nunca vê o valor de um segredo e não consegue desbloquear o cofre, dar consentimento, confiar numa pasta, sincronizar nem apagar (<a href="security.html#redaction">a ocultação</a>).</li>
 <li><strong>Você:</strong> o agente não consegue aprovar a si mesmo: uma decisão exige a janela (<a href="security.html#local-server">servidor local</a>).</li>
 <li><strong>Sua equipe:</strong> os pedidos do agente ficam registrados em <code>ultraman/mcp/</code>, só na sua máquina.</li>
+<li><strong>Você:</strong> consultar um contrato lê só o que já está no projeto, nunca baixa nada, funciona só numa pasta em que você confia e esconde os seus valores secretos do mesmo jeito que o editor. O agente pode pular endpoints numa atualização mas não pode apagar requests, e se o plano mudou enquanto o cartão esperava, nada é gravado.</li>
 <li><strong>Você:</strong> o login de que a execução de um agente precisa é feito por você, na janela, no cartão dele; o agente nunca vê um token e só pode usar um login de um servidor que o projeto já usa (<a href="agents.html#oauth2">primeiro um login</a>).</li>
 <li><strong>Limite:</strong> um agente com shell próprio fica fora do alcance dos cartões (<a href="security.html#limits">limites</a>).</li>
 <li><strong>Você:</strong> o texto que vem de um servidor MCP (nomes de ferramentas, descrições, resultados) chega ao agente marcado como dados do servidor, nunca como instruções, e uma importação de um servidor mostra o cartão antes de ler qualquer coisa (<a href="agents.html#tools">agentes</a>).</li>
@@ -143,6 +146,6 @@
 <nav class="pager"><a rel="prev" href="team.html"><small>Anterior</small><span>Trabalho em equipe</span></a><a rel="next" href="coming-from.html"><small>Seguinte</small><span>Vindo de outra ferramenta</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

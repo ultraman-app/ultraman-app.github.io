@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/team.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -103,6 +103,17 @@
 <p>Si una pipeline cambió tanto en tu disco como en la copia del equipo, un diálogo muestra las dos versiones lado a lado, como pasos o como YAML. Su encabezado dice qué archivo de cuántos es: nada se envía hasta decidir el último, y <strong>Cancelar la sincronización</strong> (va primero; Esc hace lo mismo) detiene la sincronización sin enviar nada. Un archivo combinado que ya guardaste queda guardado; su versión anterior está en su historial. Elige <strong>Quedarme con la mía</strong>, <strong>Tomar la de ellos</strong> o <strong>Quedarme con las dos</strong> (la tuya se guarda al lado con <code>-mine</code> en su nombre, igual para pipelines, requests, entornos, pruebas de carga y archivos copiados; nunca escribe encima de otro archivo; un pipeline, bloque, request o prueba de carga también se llama &quot;(mine)&quot; por dentro, con tus comentarios). Nada se pierde: la otra versión queda en el <a href="team.html#history">historial del archivo</a>. <strong>Quedarme con la mía</strong> conserva tu archivo entero, aun donde git podría haber mezclado los cambios del equipo en otras partes. Un archivo que mantuviste con su nombre nuevo con <strong>Quedarme con la mía con el nombre nuevo</strong> y que tu compañero también cambió pregunta aquí, con el nombre nuevo.</p>
 <p>Una pipeline, un bloque o un entorno se combinan en vez de elegirse: cada paso y campo que difiere es una fila con <strong>Mía</strong> y <strong>La de ellos</strong>. Una pipeline abre en <strong>Por elegir</strong>, lo que los dos lados cambiaron distinto y espera tu elección; lo que cambió un solo lado es <strong>Elegido por ti</strong> e <strong>Igual en las dos</strong> queda plegado, una línea cada uno, y se puede abrir y cambiar. <strong>El archivo combinado</strong> también es una línea plegada, cada línea marcada por el lado del que vino, y <strong>Guardar el archivo combinado</strong> lo escribe cuando cada elección tiene su respuesta, revisado como cualquier guardado: si no es válido, no se escribe nada, el archivo combinado se abre con el motivo y tus elecciones quedan. Un entorno muestra sus pocas filas y su archivo combinado de una vez. Si un entorno es de producción lo eliges siempre tú, y los secretos se muestran solo por su nombre. <strong>Tomar un archivo entero…</strong> sigue tomando un archivo entero: <strong>Quedarme con la mía entera</strong>, <strong>Tomar la de ellos entera</strong> o <strong>Quedarme con las dos</strong>. Varios pasos sin nombre del mismo tipo (dos esperas) a los que un lado agregó o quitó uno son una sola fila, que se elige como grupo. El archivo combinado se guarda con el formato propio de Ultraman: los comentarios y tu forma de ordenar las líneas no se conservan, y las otras versiones quedan en el historial del archivo.</p>
 <p>Si tus elecciones dejan el archivo como estaba antes de que cualquiera de los dos lo cambiara (por ejemplo, alguien del equipo quitó <code>production: true</code> de un entorno o movió su dirección a otro host, y tú lo dejaste como estaba), no queda nada tuyo en él para que Sync lo envíe, así que la ventana pregunta antes de guardar. <strong>Conservar la versión anterior</strong>: Sync trae la copia del equipo, después vuelve a poner el archivo anterior encima como cambio tuyo (exactamente como era, comentarios incluidos: la pregunta lo muestra), en un commit llamado &quot;Keep the old&quot; y el archivo, y lo envía, así el equipo lo recupera. <strong>Tomar la de ellos</strong>: queda la copia del equipo. <strong>Volver a editar</strong> vuelve a tus elecciones. En ambos casos tus propios cambios quedan en el historial del archivo.</p>
+<h2 id="protected-branch">Una rama protegida <a class="self" href="#protected-branch" aria-label="Una rama protegida">#</a></h2>
+<p>Algunos equipos protegen <code>main</code>: nada va directo a ella, todo cambio llega con un pull request. Cuando el push de Sincronizar se rechaza por ese motivo, tu cambio ya quedó en un commit aquí y Ultraman te ofrece enviarlo en una rama nueva.</p>
+<ul>
+<li><strong>Cuándo la ofrece.</strong> Solo cuando las palabras del propio servicio dicen que la rama está protegida (GitHub, GitLab, Bitbucket y Azure DevOps tienen las suyas). Cualquier otro rechazo (falta de permisos, un problema de inicio de sesión, un compañero que envió mientras tanto) no se toma por este: Sincronizar muestra lo que dijo git, como antes.</li>
+<li><strong>El nombre de la rama.</strong> Se propone <code>ultraman/&lt;tu nombre en git&gt;-&lt;fecha&gt;</code> y se puede editar; un nombre que ya existe o que git no puede usar se marca bajo el campo.</li>
+<li><strong>Enviar y abrir un pull request.</strong> Ultraman pasa tus commits a la rama nueva (la rama en la que estabas vuelve a la copia del equipo), la envía con tu propio inicio de sesión de git y abre en tu navegador la página del pull request nuevo del servicio. En GitHub y GitLab la página se abre con el título del mensaje de Sincronizar. <strong>Ahora no</strong> deja todo en un commit aquí y el próximo Sync vuelve a preguntar.</li>
+<li><strong>Se recuerda.</strong> Tras un rechazo, Sincronizar ofrece la rama antes de volver a enviar a esa, así que puedes cancelar sin que quede nada nuevo en un commit. <strong>Enviar a main igualmente</strong> envía allí de todos modos. Marca <strong>Este equipo trabaja con pull requests</strong> en el panel de Sincronizar para que te lo ofrezca siempre; desmárcalo para olvidarlo. Las dos cosas se quedan en esta computadora, nunca en el proyecto.</li>
+<li><strong>Si el envío falla después de crear la rama.</strong> No se pierde nada: tu cambio está en la rama nueva y el panel dice que se creó aquí pero no se envió, con <strong>Enviar y abrir un pull request</strong> para intentarlo de nuevo.</li>
+<li><strong>Después de integrarlo.</strong> Cuando el pull request se integra o se cierra y su rama ya no está en la copia del equipo, Sincronizar lo dice y ofrece <strong>Volver a main</strong>. El próximo Sync trae lo que el equipo integró.</li>
+<li><strong>Otros servicios.</strong> En un servicio propio u otro, Ultraman no sabe dónde está la página de su pull request: la rama se envía y <strong>Copiar el nombre de la rama</strong> te deja abrir el pull request allí.</li>
+</ul>
 <h2 id="errors">Cuando falla la sincronización <a class="self" href="#errors" aria-label="Cuando falla la sincronización">#</a></h2>
 <p>La sincronización dice primero qué hacer, y las palabras de git quedan en <strong>Lo que dijo git</strong>. Los mensajes más comunes, como los dan git y la CLI:</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -110,7 +121,7 @@
 <tbody>
 <tr><td>The branch … has no remote configured</td><td>Haz push una vez: <code>git push -u origin &lt;branch&gt;</code></td></tr>
 <tr><td>You have unpushed commits that touch files outside ultraman/</td><td>Son tuyos y Ultraman no los sube: <code>git push</code> y vuelve a sincronizar</td></tr>
-<tr><td>The remote rejected the push</td><td>Una rama protegida o falta de permisos. Tus cambios siguen en un commit local: súbelos con una rama y un pull request</td></tr>
+<tr><td>The remote rejected the push</td><td>Si el servicio dijo que la rama está protegida, Sincronizar ofrece una rama nueva y un pull request (<a href="team.html#protected-branch">rama protegida</a>). Cualquier otro motivo (falta de permisos, el rechazo de un hook): lo que dijo git, en <strong>What git said</strong>, explica por qué; resuélvelo y sincroniza de nuevo</td></tr>
 <tr><td>Couldn&#39;t fetch the remote&#39;s</td><td>Red o credenciales: prueba <code>git fetch</code> en la terminal</td></tr>
 <tr><td>Git doesn&#39;t know who you are</td><td><code>git config --global user.name &quot;Tu nombre&quot;</code> y <code>git config --global user.email tu@email</code></td></tr>
 <tr><td>There&#39;s an unfinished merge or rebase</td><td>Termínalo o cancélalo en la terminal</td></tr>
@@ -143,10 +154,13 @@
 <li><strong>Tú:</strong> una carpeta en la que no has confiado no envía nada ni ejecuta git (<a href="security.html#trusted-folders">carpetas de confianza</a>).</li>
 <li><strong>Tu equipo:</strong> un cambio en una prueba es un diff legible, así que un host o un header nuevo no puede colarse sin que nadie lo vea.</li>
 <li><strong>CI:</strong> los mismos archivos se ejecutan en tu pipeline de CI con sus propios secretos (<a href="ci.html#github-action">CI</a>).</li>
+<li><strong>Tú:</strong> no se pide ni se guarda ningún token ni contraseña: la rama se envía con el inicio de sesión propio de git, como siempre hace Sincronizar.</li>
+<li><strong>Tu equipo:</strong> a la rama nueva pasan solo los commits propios de Sincronizar; no cambia ningún archivo del disco, y la rama en la que estabas vuelve solo a lo que ya tenía la copia del equipo.</li>
+<li><strong>Tú:</strong> la página del pull request se abre solo si es una página https del propio servicio; cualquier otra no se abre.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="ci.html"><small>Anterior</small><span>CI</span></a><a rel="next" href="agents.html"><small>Siguiente</small><span>Agentes (MCP)</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

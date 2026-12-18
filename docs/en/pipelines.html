@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -218,8 +218,12 @@ finally:
 <h2 id="find">Find your way around <a class="self" href="#find" aria-label="Find your way around">#</a></h2>
 <p>Give a pipeline <strong>tags</strong> in <strong>Auth and options</strong> (Enter or a comma adds one) and they show as chips under its name; a click on a chip filters by it. Every sidebar has a <strong>Filter…</strong> box (a name, or <code>#tag</code>). <strong>Ctrl+P</strong> (Cmd+P on macOS) opens one box over pipelines, blocks and requests: type some letters of the name, or <code>#tag</code>, and Enter opens it.</p>
 <h2 id="diagram">List and diagram <a class="self" href="#diagram" aria-label="List and diagram">#</a></h2>
-<p>The <strong>List</strong> shows each step as one line, the way others refer to it. The <strong>Diagram</strong> draws the same steps with an arrow from the request that produces a value to the one that reads it, so the data flow is visible at a glance. The cleanup steps sit in their own box, marked &quot;finally&quot;, after the others.</p>
+<p>The <strong>List</strong> shows each step as one line, the way others refer to it. The <strong>Diagram</strong> draws the same steps with an arrow from the request that produces a value to the one that reads it, so the data flow is visible at a glance. The cleanup steps sit in their own box, marked &quot;finally&quot;, after the others. A third view, <strong>Timeline</strong>, draws a run over time (see <a href="pipelines.html#timeline">A run&#39;s timeline</a>).</p>
 <p><strong>Checks inside their request.</strong> The checks that come right after a request and read its answer (<code>of: $name</code>) are drawn inside it: in the List, as small chips on the request&#39;s row (<code>200</code>, <code>token exists</code>), each showing passed, failed or not run; in the Diagram, as chips at the foot of the request&#39;s box, with &quot;+N&quot; when they don&#39;t all fit; in the run strip, as one bar named for the request and its checks (&quot;login · 200 · 2 checks&quot;). An extract, a wait or any other step ends the group, so a check after one stays a row of its own. Click a chip to select that check; <strong>add a check</strong> on the row adds one for the request&#39;s status. A group moves, drags and deletes as one: deleting a request takes its checks with it, and the window says how many.</p>
+<h2 id="timeline">A run&#39;s timeline <a class="self" href="#timeline" aria-label="A run&#39;s timeline">#</a></h2>
+<p><strong>Timeline</strong>, beside List and Diagram, draws the last run as bars over time: one row per step, each bar starting when the step started and as long as it took, so steps that ran at the same time overlap and a slow one stands out. Hover a bar to see when it started and how long it took; click it to select that step (inside a repeat or a block, the repeat or the block).</p>
+<p>Steps inside a parallel, a repeat or a block sit under it, and the container&#39;s own bar, half as thick, spans them. A check usually has no bar of its own: its mark sits at the end of its request&#39;s name. A skipped step is a dashed bar. A repeat with more than 10 rounds shows its first 3 and last 3, with one line in between for the rest (<strong>Show every round</strong> opens it). The cleanup steps come after a <strong>Finally</strong> line, and a run started from a failed step says which steps came from the last run.</p>
+<p>While a run runs, its bars grow as it goes. A run saved before Ultraman 1.7.0 has no step times, so the timeline says so instead of guessing; the List and the Diagram still show it.</p>
 <h2 id="run">Running <a class="self" href="#run" aria-label="Running">#</a></h2>
 <p><strong>Run</strong> runs the pipeline top to bottom against the selected environment. Each step shows its status and time; a failed check shows the response that failed it. <strong>Watch</strong> reruns it when something changes, or on a timer. Past runs stay listed under the pipeline.</p>
 <h3 id="run-from-a-failed-step">Run from a failed step <a class="self" href="#run-from-a-failed-step" aria-label="Run from a failed step">#</a></h3>
@@ -231,6 +235,16 @@ finally:
 <p>A step that passes and fails in turn gets a <strong>flaky mark</strong> (a small square wave) after its time in the List, on a check&#39;s chip, and on its box in the Diagram. Hover it for the same sentence. It needs at least 3 counted runs, with the outcome changing at least twice.</p>
 <p>What counts: a run where the step passed or failed. A step that was skipped, the step a <strong>Stop</strong> cut short, and a run that never reached the step don&#39;t count; a run resumed from a failed step counts for the steps it ran. A named step keeps its history when you insert or move other steps around it; renaming it starts a new history, and renaming it back finds the old one. A step without a name (a check, a wait) follows the named step just above it: renaming that step, or putting another named step between them, starts a new history. Cleanup steps show no history.</p>
 <p>The histories come from the runs saved on this machine (<code>ultraman/runs/</code>), which are personal and not synced with git, so a teammate&#39;s runs are not in yours. Only each step&#39;s outcome, time and status code are read, never a body or a value.</p>
+<h3 id="what-changed-since-the-last-run">What changed since the last run <a class="self" href="#what-changed-since-the-last-run" aria-label="What changed since the last run">#</a></h3>
+<p>Next to its time, a step in the List can carry a small mark that says what changed since <strong>the last time that step ran</strong> in the environment you have open. The last time is the newest earlier run that has the step, so a run that stopped before it, or a step you added since, doesn&#39;t hide an older one. There are four marks:</p>
+<ul>
+<li><strong>fails now</strong>: it passed the last time and failed in this run. Hover it to see when that was.</li>
+<li><strong>passes now</strong>: it failed the last time and passed in this run.</li>
+<li><strong>2.4× slower</strong>: it passed both times and took at least twice as long and at least 200 ms more. A step that went from 30 to 90 ms gets no mark. Hover it for both times.</li>
+<li><strong>new</strong>: there are earlier runs, but none has this step, for example one you added or edited since.</li>
+</ul>
+<p>A request and its checks share one mark, the strongest of them, and the strip&#39;s sentence at the top counts them once: &quot;2 changed since the last run&quot; (it shows once the run has ended). The Timeline&#39;s tip for a step says the same. A step that is still running, was skipped, stopped, or reused from an earlier run gets no mark, and neither does a step when you open a run file by hand. When you open a run from the history, only the runs before it count. With no earlier run there is nothing to compare, so no marks.</p>
+<p>Like the histories above, the comparison reads only the runs saved on this machine, and only each step&#39;s outcome and time.</p>
 <h2 id="blocks">Blocks <a class="self" href="#blocks" aria-label="Blocks">#</a></h2>
 <p>A block is a pipeline meant to be reused: a login, a setup. It declares <code>inputs</code> and <code>exports</code>. A pipeline runs it with <code>use: login</code>, and gets its exports as variables.</p>
 <h2 id="helpers">Helpers <a class="self" href="#helpers" aria-label="Helpers">#</a></h2>
@@ -267,6 +281,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Previous</small><span>Requests</span></a><a rel="next" href="load.html"><small>Next</small><span>Load</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

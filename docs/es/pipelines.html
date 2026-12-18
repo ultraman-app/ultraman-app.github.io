@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -218,8 +218,12 @@ finally:
 <h2 id="find">Encuentra lo que buscas <a class="self" href="#find" aria-label="Encuentra lo que buscas">#</a></h2>
 <p>Ponle <strong>etiquetas</strong> a una pipeline en <strong>Auth y opciones</strong> (Enter o una coma agregan una) y aparecerán como chips bajo su nombre; al hacer clic en un chip, se filtra por esa etiqueta. Cada barra lateral tiene un cuadro <strong>Filtrar…</strong> (un nombre, o <code>#etiqueta</code>). <strong>Ctrl+P</strong> (Cmd+P en macOS) abre un solo cuadro de búsqueda sobre pipelines, bloques y requests: escribe algunas letras del nombre, o <code>#etiqueta</code>, y pulsa Enter para abrirlo.</p>
 <h2 id="diagram">Lista y diagrama <a class="self" href="#diagram" aria-label="Lista y diagrama">#</a></h2>
-<p>La <strong>Lista</strong> muestra cada paso en una línea, tal como lo nombran los demás. El <strong>Diagrama</strong> dibuja los mismos pasos con una flecha desde la request que produce un valor hasta la que lo lee, para que el flujo de datos se vea de un vistazo. Los pasos de limpieza van en su propia caja, marcada &quot;finally&quot;, después de los demás.</p>
+<p>La <strong>Lista</strong> muestra cada paso en una línea, tal como lo nombran los demás. El <strong>Diagrama</strong> dibuja los mismos pasos con una flecha desde la request que produce un valor hasta la que lo lee, para que el flujo de datos se vea de un vistazo. Los pasos de limpieza van en su propia caja, marcada &quot;finally&quot;, después de los demás. Una tercera vista, <strong>Línea de tiempo</strong>, dibuja una ejecución en el tiempo (ver <a href="pipelines.html#timeline">La línea de tiempo de una ejecución</a>).</p>
 <p><strong>Los checks dentro de su request.</strong> Los checks que vienen justo después de una request y leen su respuesta (<code>of: $name</code>) se dibujan dentro de ella: en la Lista, como chips pequeños en la fila de la request (<code>200</code>, <code>token exists</code>), cada uno con su estado (pasó, falló o no corrió); en el Diagrama, como chips al pie de la caja de la request, con &quot;+N&quot; cuando no entran todos; en la franja de la ejecución, como una sola barra con el nombre de la request y sus checks (&quot;login · 200 · 2 checks&quot;). Un extract, un wait o cualquier otro paso termina el grupo, así que un check que viene después sigue siendo una fila aparte. Haz clic en un chip para seleccionar ese check; <strong>agregar un check</strong> en la fila agrega uno para el status de la request. Un grupo se mueve, se arrastra y se borra como uno solo: borrar una request se lleva sus checks, y la ventana dice cuántos son.</p>
+<h2 id="timeline">La línea de tiempo de una ejecución <a class="self" href="#timeline" aria-label="La línea de tiempo de una ejecución">#</a></h2>
+<p><strong>Línea de tiempo</strong>, junto a Lista y Diagrama, dibuja la última ejecución como barras en el tiempo: una fila por paso, cada barra empieza cuando empezó el paso y dura lo que tardó, así los pasos que corrieron a la vez se superponen y uno lento salta a la vista. Pasa el mouse sobre una barra para ver cuándo empezó y cuánto tardó; un clic selecciona ese paso (dentro de un repeat o un bloque, el repeat o el bloque).</p>
+<p>Los pasos dentro de un parallel, un repeat o un bloque van debajo, y la barra del contenedor, de la mitad de grosor, los abarca. Un check casi nunca tiene barra propia: su marca va al final del nombre de su request. Un paso omitido es una barra punteada. Un repeat de más de 10 rondas muestra las 3 primeras y las 3 últimas, con una línea en el medio para el resto (<strong>Mostrar todas las rondas</strong> la abre). Los pasos de limpieza vienen después de una línea <strong>Finally</strong>, y una ejecución que arrancó desde un paso fallido dice qué pasos vienen de la última ejecución.</p>
+<p>Mientras una ejecución corre, sus barras crecen. Una ejecución guardada antes de Ultraman 1.7.0 no tiene los tiempos de los pasos, así que la línea de tiempo lo dice en vez de adivinar; la Lista y el Diagrama la siguen mostrando.</p>
 <h2 id="run">Ejecutar <a class="self" href="#run" aria-label="Ejecutar">#</a></h2>
 <p><strong>Ejecutar</strong> recorre la pipeline de arriba abajo con el entorno elegido. Cada paso muestra su estado y su tiempo; un check que falla muestra la respuesta que lo hizo fallar. <strong>Vigilar</strong> la vuelve a ejecutar cuando algo cambia, o cada cierto tiempo. Las ejecuciones anteriores quedan listadas bajo la pipeline.</p>
 <h3 id="ejecutar-desde-un-paso-que-fallo">Ejecutar desde un paso que falló <a class="self" href="#ejecutar-desde-un-paso-que-fallo" aria-label="Ejecutar desde un paso que falló">#</a></h3>
@@ -231,6 +235,16 @@ finally:
 <p>Un paso que pasa y falla de forma alternada recibe una <strong>marca de inestable</strong> (una pequeña onda cuadrada) después de su tiempo en la Lista, en el chip de un check y en su caja del Diagrama. Pasa el cursor sobre ella para ver la misma frase. Hacen falta al menos 3 ejecuciones contadas, con el resultado cambiando al menos dos veces.</p>
 <p>Qué cuenta: una ejecución donde el paso pasó o falló. Un paso omitido, el paso que cortó un <strong>Stop</strong> y una ejecución que nunca llegó al paso no cuentan; una ejecución retomada desde un paso que falló cuenta para los pasos que ejecutó. Un paso con nombre conserva su historial cuando insertas o mueves otros pasos a su alrededor; renombrarlo empieza un historial nuevo, y volver a renombrarlo encuentra el anterior. Un paso sin nombre (un check, una espera) sigue al paso con nombre que tiene justo arriba: renombrar ese paso, o poner otro paso con nombre entre los dos, empieza un historial nuevo. Los pasos de limpieza no muestran historial.</p>
 <p>Los historiales salen de las ejecuciones guardadas en esta máquina (<code>ultraman/runs/</code>), que son personales y no se sincronizan con git, así que las ejecuciones de un compañero no están en las tuyas. Solo se lee el resultado, el tiempo y el código de estado de cada paso, nunca un cuerpo ni un valor.</p>
+<h3 id="que-cambio-desde-la-ultima-ejecucion">Qué cambió desde la última ejecución <a class="self" href="#que-cambio-desde-la-ultima-ejecucion" aria-label="Qué cambió desde la última ejecución">#</a></h3>
+<p>Junto a su tiempo, un paso en la Lista puede llevar una pequeña marca que dice qué cambió desde <strong>la última vez que ese paso se ejecutó</strong> en el entorno que tienes abierto. La última vez es la ejecución anterior más reciente que tiene el paso, así que una ejecución que se detuvo antes de él, o un paso que agregaste después, no oculta una más antigua. Hay cuatro marcas:</p>
+<ul>
+<li><strong>falla ahora</strong>: pasó la última vez y falló en esta ejecución. Pasa el cursor para ver cuándo fue.</li>
+<li><strong>pasa ahora</strong>: falló la última vez y pasó en esta ejecución.</li>
+<li><strong>2,4× más lento</strong>: pasó las dos veces y tardó al menos el doble y al menos 200 ms más. Un paso que pasó de 30 a 90 ms no recibe marca. Pasa el cursor para ver ambos tiempos.</li>
+<li><strong>nuevo</strong>: hay ejecuciones anteriores, pero ninguna tiene este paso, por ejemplo uno que agregaste o editaste después.</li>
+</ul>
+<p>Una petición y sus checks comparten una sola marca, la más fuerte de ellos, y la frase de la franja de arriba los cuenta una vez: &quot;2 con cambios desde la última ejecución&quot; (aparece cuando la ejecución terminó). El tip de la Línea de tiempo para un paso dice lo mismo. Un paso que aún se ejecuta, que se omitió, se detuvo o se reutilizó de una ejecución anterior no recibe marca, y tampoco cuando abres un archivo de ejecución a mano. Si abres una ejecución del historial, solo cuentan las anteriores a ella. Sin ninguna ejecución anterior no hay con qué comparar, así que no hay marcas.</p>
+<p>Como los historiales de arriba, la comparación lee solo las ejecuciones guardadas en esta máquina, y solo el resultado y el tiempo de cada paso.</p>
 <h2 id="blocks">Bloques <a class="self" href="#blocks" aria-label="Bloques">#</a></h2>
 <p>Un bloque es una pipeline pensada para reutilizarse: un login, una preparación. Declara <code>inputs</code> y <code>exports</code>. Una pipeline lo ejecuta con <code>use: login</code> y recibe sus exports como variables.</p>
 <h2 id="helpers">Ayudas <a class="self" href="#helpers" aria-label="Ayudas">#</a></h2>
@@ -267,6 +281,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Anterior</small><span>Requests</span></a><a rel="next" href="load.html"><small>Siguiente</small><span>Carga</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

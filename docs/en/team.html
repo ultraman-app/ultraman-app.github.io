@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/team.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.10.0">
+<link rel="stylesheet" href="../../docs.css?v=1.11.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -103,6 +103,17 @@
 <p>If a pipeline changed on your disk and on the team&#39;s copy, a dialog shows both versions side by side, as steps or as YAML. Its head says which file of how many it is: nothing is sent until the last one is decided, and <strong>Cancel sync</strong> (it comes first; Esc does the same) stops the sync with nothing sent. A merged file you already saved stays saved; its old version is in its history. Choose <strong>Keep mine</strong>, <strong>Take theirs</strong>, or <strong>Keep both</strong> (yours is saved beside it with <code>-mine</code> in its name, for pipelines, requests, environments, load tests and copied files alike; it never writes over another file; a pipeline, block, request or load test is also named &quot;(mine)&quot; inside, with your comments kept). Nothing is lost: the other version stays in the <a href="team.html#history">file&#39;s history</a>. <strong>Keep mine</strong> keeps your whole file, even where git could have mixed in the team&#39;s changes to other parts of it. A file you kept at its new name with <strong>Keep mine under the new name</strong> that your teammate also changed asks here, at the new name.</p>
 <p>A pipeline, block or environment is merged instead of chosen: each step and field that differs is a row with <strong>Mine</strong> and <strong>Theirs</strong>. A pipeline opens on <strong>To choose</strong>, what both sides changed differently and waits for your pick; what only one side changed is <strong>Picked for you</strong> and <strong>The same on both</strong> is folded, one line each, and can be opened and flipped. <strong>The merged file</strong> is a folded line too, each line marked by the side it came from, and <strong>Save the merged file</strong> writes it once every choice has a pick, checked as any save is: if it doesn&#39;t validate, nothing is written, the merged file opens with the reason and your picks stay. An environment shows its few rows and its merged file at once. Whether an environment is production is always yours to choose, and secrets show only by their names. <strong>Take a whole file…</strong> still takes a whole file: <strong>Keep mine whole</strong>, <strong>Take theirs whole</strong> or <strong>Keep both</strong>. Several unnamed steps of one kind (two waits) that one side added to or removed from are one row, chosen as a group. The merged file is saved in Ultraman&#39;s own formatting: comments and your own line layout aren&#39;t kept, and the other versions stay in the file&#39;s history.</p>
 <p>If your picks put the file back as it was before either of you changed it (for example, a teammate removed <code>production: true</code> from an environment or moved its address to another host, and you kept it as it was), there is nothing of yours left in it for Sync to send, so the window asks before saving. <strong>Keep the old version</strong>: Sync brings the team&#39;s copy, then puts the old file back on top as your own change (exactly as it was, comments included: the question shows it), in a commit named &quot;Keep the old&quot; and the file, and sends it, so the team gets it back. <strong>Take theirs</strong>: the team&#39;s copy stays. <strong>Go back and edit</strong> returns to your picks. Either way your own edits stay in the file&#39;s history.</p>
+<h2 id="protected-branch">A protected branch <a class="self" href="#protected-branch" aria-label="A protected branch">#</a></h2>
+<p>Some teams protect <code>main</code>: nothing goes straight to it, every change arrives through a pull request. When Sync&#39;s push is refused for that reason, your change is already committed here and Ultraman offers to send it on a new branch instead.</p>
+<ul>
+<li><strong>When it offers.</strong> Only when the host&#39;s own words say the branch is protected (GitHub, GitLab, Bitbucket and Azure DevOps each have theirs). Any other refusal (no permission, a sign-in problem, a teammate who pushed meanwhile) isn&#39;t taken for it: Sync shows what git said, as before.</li>
+<li><strong>The branch name.</strong> Proposed as <code>ultraman/&lt;your git name&gt;-&lt;date&gt;</code> and editable; a name that is taken or that git can&#39;t use is flagged under the field.</li>
+<li><strong>Push and open a pull request.</strong> Ultraman moves your commits onto the new branch (the branch you were on goes back to the team&#39;s copy), sends it with your own git sign-in, and opens the host&#39;s new pull request page in your browser. On GitHub and GitLab the page opens titled with Sync&#39;s message. <strong>Not now</strong> leaves everything committed here and the next Sync asks again.</li>
+<li><strong>Remembered.</strong> After a refusal, Sync offers the branch before pushing to that one again, so you can cancel with nothing new committed. <strong>Send to main instead</strong> pushes there anyway. Tick <strong>This team works by pull requests</strong> in Sync&#39;s panel to be offered it every time; untick it to forget. Both stay on this computer, never in the project.</li>
+<li><strong>If the push fails after the branch is made.</strong> Nothing is lost: your change is on the new branch and the panel says it was made here but wasn&#39;t sent, with <strong>Push and open a pull request</strong> to try again.</li>
+<li><strong>After the merge.</strong> Once the pull request is merged or closed and its branch is gone from the team&#39;s copy, Sync says so and offers <strong>Back to main</strong>. The next Sync brings in what the team merged.</li>
+<li><strong>Other hosts.</strong> On a self-managed or other host Ultraman can&#39;t tell where its pull request page is: the branch is sent, and <strong>Copy the branch name</strong> lets you open the pull request there.</li>
+</ul>
 <h2 id="errors">When sync fails <a class="self" href="#errors" aria-label="When sync fails">#</a></h2>
 <p>Sync says what to do first, and git&#39;s own words are under <strong>What git said</strong>. The usual messages, as git and the CLI give them:</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -110,7 +121,7 @@
 <tbody>
 <tr><td>The branch … has no remote configured</td><td>Push it once: <code>git push -u origin &lt;branch&gt;</code></td></tr>
 <tr><td>You have unpushed commits that touch files outside ultraman/</td><td>They&#39;re yours and Ultraman doesn&#39;t push them: <code>git push</code>, then sync again</td></tr>
-<tr><td>The remote rejected the push</td><td>A protected branch or no permission. Your changes stay committed locally: push them through a branch and a pull request</td></tr>
+<tr><td>The remote rejected the push</td><td>If the host said the branch is protected, Sync offers a new branch and a pull request (<a href="team.html#protected-branch">protected branch</a>). Any other reason (no permission, a hook&#39;s own refusal): git&#39;s words under <strong>What git said</strong> tell why; sort it out and sync again</td></tr>
 <tr><td>Couldn&#39;t fetch the remote&#39;s</td><td>Network or credentials: try <code>git fetch</code> in the terminal</td></tr>
 <tr><td>Git doesn&#39;t know who you are</td><td><code>git config --global user.name &quot;Your name&quot;</code> and <code>git config --global user.email you@email</code></td></tr>
 <tr><td>There&#39;s an unfinished merge or rebase</td><td>Finish it or abort it in the terminal</td></tr>
@@ -143,10 +154,13 @@
 <li><strong>You:</strong> a folder you haven&#39;t trusted sends nothing and runs no git (<a href="security.html#trusted-folders">trusted folders</a>).</li>
 <li><strong>Your team:</strong> a test change is a readable diff, so a new host or header can&#39;t slip in unseen.</li>
 <li><strong>CI:</strong> the same files run in your pipeline with their own secrets (<a href="ci.html#github-action">CI</a>).</li>
+<li><strong>You:</strong> no token or password is asked for or kept: the branch is pushed with git&#39;s own sign-in, as Sync always is.</li>
+<li><strong>Your team:</strong> only Sync&#39;s own commits move to the new branch; no file on disk changes, and the branch you were on goes back only to what the team&#39;s copy already had.</li>
+<li><strong>You:</strong> the pull request page opens only if it is the host&#39;s own https page; anything else is not opened.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="ci.html"><small>Previous</small><span>CI</span></a><a rel="next" href="agents.html"><small>Next</small><span>Agents (MCP)</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.10.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
