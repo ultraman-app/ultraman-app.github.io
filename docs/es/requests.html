@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.11.0">
+<link rel="stylesheet" href="../../docs.css?v=1.12.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -158,6 +158,7 @@
 <tr><td><code>schema</code></td><td>un valor cumple un JSON Schema</td></tr>
 </tbody>
 </table></div>
+<p>**Una ruta con <code>[*]</code><strong> encuentra todos los elementos. `contains` y `exists` pasan cuando </strong>cualquiera<strong> lo tiene (`items › cualquiera › name = Mug`), `notExists` cuando ninguno lo tiene, y los demás checks comparan todo lo encontrado </strong>todos juntos**, como un solo valor (<code>items › price (todos juntos) = 12</code>): el valor mismo cuando encuentra un elemento, la lista cuando encuentra varios. Para comprobar que un elemento tiene un valor, usa <code>contains</code>.</p>
 <p>La forma más rápida de agregar uno: en el body de la respuesta, pasa el mouse sobre un valor y usa su menú.</p>
 <h2 id="generate-checks">Generar checks <a class="self" href="#generate-checks" aria-label="Generar checks">#</a></h2>
 <p><strong>Generar checks</strong> analiza la respuesta en pantalla y te propone checks:</p>
@@ -301,6 +302,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Anterior</small><span>Seguridad y consentimiento</span></a><a rel="next" href="pipelines.html"><small>Siguiente</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.12.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

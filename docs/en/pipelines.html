@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.11.0">
+<link rel="stylesheet" href="../../docs.css?v=1.12.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -191,7 +191,7 @@ steps:
     - extract: status
       from: $order
       path: $.status</code></pre>
-<p>After each round the condition is checked; when it holds, the run goes on with the next step, and the row says <code>held after 3 of 20</code>. <code>every</code> is the pause between rounds in milliseconds (a second if you leave it out) and <code>backoff</code> makes it grow each round (1 to 10); the pause is never more than a minute. A step that fails inside a round stops the <code>repeat</code> at once (<code>round 2 failed</code>). If the condition never holds, the step fails and says what it last saw: <code>status equals shipped didn&#39;t hold after 20 rounds (19.4 s) · last: pending</code>.</p>
+<p>After each round the condition is checked; when it holds, the run goes on with the next step, and the row says <code>held after 3 of 20</code>. <code>every</code> is the pause between rounds in milliseconds (a second if you leave it out) and <code>backoff</code> makes it grow each round (1 to 10); the pause is never more than a minute. A step that fails inside a round stops the <code>repeat</code> at once (<code>round 2 failed: expected status 201, got 500</code>). If the condition never holds, the step fails and says what it last saw: <code>status equals shipped didn&#39;t hold after 20 rounds (19.4 s) · last: pending</code>.</p>
 <p>The condition is the same as in an <code>if</code> (<code>exists</code>, <code>equals</code>, <code>matches</code>) and shows its variable by its name. <code>until</code> goes with a number of rounds, not with a list. Around a stream&#39;s <code>receive</code> it works the same way. In the window the row reads <code>up to 20</code> at rest and <code>round 3 of 20 · pending</code> while it runs.</p>
 <h2 id="finally">Clean up, always <a class="self" href="#finally" aria-label="Clean up, always">#</a></h2>
 <p>A pipeline can end with a <code>finally:</code> list: steps that run after the others whatever happened, whether the run passed, failed or was stopped. Use it to remove what the run made: an order, a user, a record.</p>
@@ -226,6 +226,7 @@ finally:
 <p>While a run runs, its bars grow as it goes. A run saved before Ultraman 1.7.0 has no step times, so the timeline says so instead of guessing; the List and the Diagram still show it.</p>
 <h2 id="run">Running <a class="self" href="#run" aria-label="Running">#</a></h2>
 <p><strong>Run</strong> runs the pipeline top to bottom against the selected environment. Each step shows its status and time; a failed check shows the response that failed it. <strong>Watch</strong> reruns it when something changes, or on a timer. Past runs stay listed under the pipeline.</p>
+<p><strong>When a step fails,</strong> select it (in the List, the Diagram or the Timeline, or from the strip): a block on top of its panel says what happened in plain words, what the server answered and its own message, and the probable cause when the step only read an earlier answer, with <strong>Go to</strong> that step and <strong>See the response</strong>. A request that answers 4xx, 5xx or a 3xx it didn&#39;t follow, with no status check, is marked in yellow with <strong>Add a check</strong>; the run still passes.</p>
 <h3 id="run-from-a-failed-step">Run from a failed step <a class="self" href="#run-from-a-failed-step" aria-label="Run from a failed step">#</a></h3>
 <p>When a run fails, <strong>Run from step N</strong> appears on the strip&#39;s failure line, and the failed row has a <strong>run from here</strong> icon that does the same. It runs the pipeline again from that step: the steps before it are not sent again, and their values are reused from the last run (they show &quot;from the last run&quot;). The strip says &quot;from step 3&quot; and counts only the steps that ran, for example &quot;from step 3 · 4 steps · …&quot;.</p>
 <p>The values are kept for 30 minutes, in memory only: locking the vault or restarting Ultraman forgets them, and then the window asks you to run the whole pipeline. It asks the same if you changed a step before the one you chose, picked another environment, or a stream was opened before it. A token made by an earlier step may have expired by now; if so, run the whole pipeline. When the failed run&#39;s cleanup already ran, what it removed is still gone, and the strip says so.</p>
@@ -281,6 +282,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Previous</small><span>Requests</span></a><a rel="next" href="load.html"><small>Next</small><span>Load</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.12.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

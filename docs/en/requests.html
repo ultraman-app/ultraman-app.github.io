@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/requests.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.11.0">
+<link rel="stylesheet" href="../../docs.css?v=1.12.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -158,6 +158,7 @@
 <tr><td><code>schema</code></td><td>a value follows a JSON Schema</td></tr>
 </tbody>
 </table></div>
+<p>**A path with <code>[*]</code><strong> finds every item. `contains` and `exists` pass when </strong>any<strong> item has it (`items › any › name = Mug`), `notExists` when none does, and the other checks compare everything found </strong>all together**, as one value (<code>items › price (all together) = 12</code>): the value itself when one item is found, the list when there are several. To check that one item holds a value, use <code>contains</code>.</p>
 <p>The quickest way to add one: in the response body, hover a value and use its menu.</p>
 <h2 id="generate-checks">Generate checks <a class="self" href="#generate-checks" aria-label="Generate checks">#</a></h2>
 <p><strong>Generate checks</strong> looks at the response on screen and proposes checks for it:</p>
@@ -301,6 +302,6 @@
 <nav class="pager"><a rel="prev" href="security.html"><small>Previous</small><span>Security and consent</span></a><a rel="next" href="pipelines.html"><small>Next</small><span>Pipelines</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.12.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

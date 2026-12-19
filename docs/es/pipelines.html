@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/pipelines.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.11.0">
+<link rel="stylesheet" href="../../docs.css?v=1.12.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -191,7 +191,7 @@ steps:
     - extract: status
       from: $order
       path: $.status</code></pre>
-<p>Tras cada ronda se revisa la condición; cuando se cumple, la ejecución sigue con el paso siguiente y la fila dice <code>se cumplió tras 3 de 20</code>. <code>every</code> es la pausa entre rondas en milisegundos (un segundo si no lo pones) y <code>backoff</code> la hace crecer en cada ronda (de 1 a 10); la pausa nunca pasa de un minuto. Si un paso falla dentro de una ronda, el <code>repeat</code> se detiene de inmediato (<code>round 2 failed</code>, en inglés). Si la condición nunca se cumple, el paso falla y dice lo último que vio: <code>status equals shipped didn&#39;t hold after 20 rounds (19.4 s) · last: pending</code>.</p>
+<p>Tras cada ronda se revisa la condición; cuando se cumple, la ejecución sigue con el paso siguiente y la fila dice <code>se cumplió tras 3 de 20</code>. <code>every</code> es la pausa entre rondas en milisegundos (un segundo si no lo pones) y <code>backoff</code> la hace crecer en cada ronda (de 1 a 10); la pausa nunca pasa de un minuto. Si un paso falla dentro de una ronda, el <code>repeat</code> se detiene de inmediato (<code>la ronda 2 falló: esperaba status 201, recibió 500</code>). Si la condición nunca se cumple, el paso falla y dice lo último que vio: <code>status equals shipped didn&#39;t hold after 20 rounds (19.4 s) · last: pending</code>.</p>
 <p>La condición es la misma que la de un <code>if</code> (<code>exists</code>, <code>equals</code>, <code>matches</code>) y muestra su variable por su nombre. <code>until</code> va con un número de rondas, no con una lista. Alrededor de un <code>receive</code> de un stream funciona igual. En la ventana la fila dice <code>hasta 20</code> en reposo y <code>ronda 3 de 20 · pending</code> mientras corre.</p>
 <h2 id="finally">Limpia siempre <a class="self" href="#finally" aria-label="Limpia siempre">#</a></h2>
 <p>Una pipeline puede terminar con una lista <code>finally:</code>: pasos que corren después de los demás pase lo que pase, ya sea que la ejecución haya pasado, fallado o se haya detenido. Sirve para borrar lo que la ejecución creó: un pedido, un usuario, un registro.</p>
@@ -226,6 +226,7 @@ finally:
 <p>Mientras una ejecución corre, sus barras crecen. Una ejecución guardada antes de Ultraman 1.7.0 no tiene los tiempos de los pasos, así que la línea de tiempo lo dice en vez de adivinar; la Lista y el Diagrama la siguen mostrando.</p>
 <h2 id="run">Ejecutar <a class="self" href="#run" aria-label="Ejecutar">#</a></h2>
 <p><strong>Ejecutar</strong> recorre la pipeline de arriba abajo con el entorno elegido. Cada paso muestra su estado y su tiempo; un check que falla muestra la respuesta que lo hizo fallar. <strong>Vigilar</strong> la vuelve a ejecutar cuando algo cambia, o cada cierto tiempo. Las ejecuciones anteriores quedan listadas bajo la pipeline.</p>
+<p><strong>Cuando un paso falla,</strong> selecciónalo (en la Lista, el Diagrama o el Timeline, o desde la barra): un bloque arriba de su panel dice qué pasó en palabras simples, qué respondió el servidor y su propio mensaje, y la causa probable cuando el paso solo leía una respuesta anterior, con <strong>Ir a</strong> ese paso y <strong>Ver la respuesta</strong>. Una request que responde 4xx, 5xx o un 3xx que no siguió, sin un check de status, se marca en amarillo con <strong>Agregar un check</strong>; la ejecución igual pasa.</p>
 <h3 id="ejecutar-desde-un-paso-que-fallo">Ejecutar desde un paso que falló <a class="self" href="#ejecutar-desde-un-paso-que-fallo" aria-label="Ejecutar desde un paso que falló">#</a></h3>
 <p>Cuando una ejecución falla, aparece <strong>Ejecutar desde el paso N</strong> en la línea de falla de la franja, y la fila que falló tiene un ícono <strong>ejecutar desde aquí</strong> que hace lo mismo. Vuelve a ejecutar la pipeline desde ese paso: los pasos anteriores no se envían otra vez y se reutilizan sus valores de la última ejecución (se muestran &quot;de la última ejecución&quot;). La franja dice &quot;desde el paso 3&quot; y cuenta solo los pasos que corrieron, por ejemplo &quot;desde el paso 3 · 4 pasos · …&quot;.</p>
 <p>Los valores se guardan 30 minutos, solo en memoria: bloquear la bóveda o reiniciar Ultraman los olvida, y entonces la ventana te pide ejecutar la pipeline completa. Pide lo mismo si cambiaste un paso anterior al elegido, si elegiste otro entorno o si se abrió un stream antes. Un token creado por un paso anterior puede haber vencido; si es así, ejecuta la pipeline completa. Si la limpieza de la ejecución fallida ya corrió, lo que borró sigue borrado, y la franja lo dice.</p>
@@ -281,6 +282,6 @@ finally:
 <nav class="pager"><a rel="prev" href="requests.html"><small>Anterior</small><span>Requests</span></a><a rel="next" href="load.html"><small>Siguiente</small><span>Carga</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.11.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.12.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>
