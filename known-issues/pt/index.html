@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problemas conhecidos: Ultraman</title>
+<meta name="description" content="Onde o Ultraman ainda não faz o que deveria, ou o que o manual diz: o que acontece, em qual versão e como contornar.">
+<link rel="canonical" href="https://ultraman-app.github.io/known-issues/pt/">
+<link rel="alternate" hreflang="en" href="https://ultraman-app.github.io/known-issues/">
+<link rel="alternate" hreflang="es" href="https://ultraman-app.github.io/known-issues/es/">
+<link rel="alternate" hreflang="pt" href="https://ultraman-app.github.io/known-issues/pt/">
+<link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/known-issues/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2E46FF">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css?v=10">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main class="page">
+  <h1>Problemas conhecidos</h1>
+  <p><a href="../../">Voltar ao Ultraman</a></p>
+  <p><a href="../" lang="en" hreflang="en">English</a> · <a href="../es/" lang="es" hreflang="es">Español</a></p>
+  <p>O que sabemos que está errado na versão publicada, no app ou no manual. Comparamos o manual com o app em execução frase por frase, e o que não se cumpre fica listado aqui até que uma versão o corrija.</p>
+  <p><small>Última atualização: 2026-12-21</small></p>
+
+  <h2 id="open">Abertos</h2>
+  <h3 id="run-one-pipeline"><code>ultraman run</code> aceita um só nome de pipeline</h3>
+  <p><code>ultraman run a b</code> é recusado (código de saída 2) e nada é enviado. Um passo de CI que passa vários nomes no mesmo comando falha do mesmo jeito.</p>
+  <p><strong>Enquanto isso:</strong> Rode-as com <code>--all</code>, dê a elas uma tag em comum e use <code>--tag</code>, ou use um comando por pipeline.</p>
+  <p><small>No app · Visto em 1.12.1</small></p>
+
+  <h3 id="load-without-errors">O veredito de uma carga pode dizer “sem erros” com respostas 4xx ou 5xx</h3>
+  <p>A frase conta iterações que falharam. Uma resposta com status 4xx ou 5xx que nenhum check olha não faz a iteração falhar, então a frase continua dizendo “sem erros”.</p>
+  <p><strong>Enquanto isso:</strong> Adicione um check de status ao passo (<code>assert: status</code>): essas respostas passam a falhar a iteração e o veredito as conta. O gráfico de status do relatório as mostra de qualquer forma.</p>
+  <p><small>No app · Visto em 1.12.1</small></p>
+
+  <h3 id="load-status-classes">O relatório de uma carga agrupa os códigos de status por classe</h3>
+  <p>O relatório mostra 2xx, 3xx, 4xx e 5xx. Um 429 e um 410 são contados como 4xx, e o relatório não diz quantos houve de cada um.</p>
+  <p><strong>Enquanto isso:</strong> Nenhuma dentro do relatório. Um check sobre o status exato (<code>assert: status</code>) faz qualquer outro código falhar a iteração, e isso o relatório conta.</p>
+  <p><small>No app · Visto em 1.12.1</small></p>
+
+  <h3 id="rate-stage-ramp">O manual não deixa claro que uma etapa <code>rate</code> é uma rampa</h3>
+  <p>Uma etapa leva o ritmo de onde a anterior terminou (0 no início) até o seu, de forma uniforme, durante o seu <code>for</code>. Por isso uma só <code>{ rate: 100, for: 1s }</code> inicia cerca de 50 iterações, não 100. O app faz o previsto; o texto é fácil de ler ao contrário.</p>
+  <p><strong>Enquanto isso:</strong> Para começar no ritmo completo, coloque <code>{ rate: 100, for: 0s }</code> antes.</p>
+  <p><small>No manual · Visto em 1.12.1</small></p>
+
+  <h2 id="fixed">Corrigidos</h2>
+  <p>Nenhum ainda.</p>
+</main>
+</body>
+</html>

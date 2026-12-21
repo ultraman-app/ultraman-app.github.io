@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known issues: Ultraman</title>
+<meta name="description" content="Where Ultraman does not yet do what it should, or what its manual says: what happens, in which version, and how to get around it.">
+<link rel="canonical" href="https://ultraman-app.github.io/known-issues/">
+<link rel="alternate" hreflang="en" href="https://ultraman-app.github.io/known-issues/">
+<link rel="alternate" hreflang="es" href="https://ultraman-app.github.io/known-issues/es/">
+<link rel="alternate" hreflang="pt" href="https://ultraman-app.github.io/known-issues/pt/">
+<link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/known-issues/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2E46FF">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../fonts/unbounded-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=10">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<main class="page">
+  <h1>Known issues</h1>
+  <p><a href="../">Back to Ultraman</a></p>
+  <p><a href="es/" lang="es" hreflang="es">Español</a> · <a href="pt/" lang="pt" hreflang="pt">Português</a></p>
+  <p>What we know is wrong in the published version, in the app or in its manual. We check the manual against the running app sentence by sentence, and what does not hold is listed here until a version fixes it.</p>
+  <p><small>Last updated: 2026-12-21</small></p>
+
+  <h2 id="open">Open</h2>
+  <h3 id="run-one-pipeline"><code>ultraman run</code> takes one pipeline name</h3>
+  <p><code>ultraman run a b</code> is refused (exit code 2) and nothing is sent. A CI step that passes several names in one command fails the same way.</p>
+  <p><strong>Until then:</strong> Run them with <code>--all</code>, give them a shared tag and use <code>--tag</code>, or use one command per pipeline.</p>
+  <p><small>In the app · Seen in 1.12.1</small></p>
+
+  <h3 id="load-without-errors">A load’s verdict can say “without errors” when answers were 4xx or 5xx</h3>
+  <p>The sentence counts failed iterations. An answer with a 4xx or 5xx status that no check looks at does not fail its iteration, so the sentence still reads “without errors”.</p>
+  <p><strong>Until then:</strong> Add a status check to the step (<code>assert: status</code>): those answers then fail the iteration and the verdict counts them. The report’s status chart shows them either way.</p>
+  <p><small>In the app · Seen in 1.12.1</small></p>
+
+  <h3 id="load-status-classes">A load report groups status codes by class</h3>
+  <p>The report shows 2xx, 3xx, 4xx and 5xx. A 429 and a 410 are both counted as 4xx, and the report does not say how many of each there were.</p>
+  <p><strong>Until then:</strong> None inside the report. A check on the exact status (<code>assert: status</code>) makes every other code fail its iteration, which the report does count.</p>
+  <p><small>In the app · Seen in 1.12.1</small></p>
+
+  <h3 id="rate-stage-ramp">The manual doesn’t make clear that a <code>rate</code> stage is a ramp</h3>
+  <p>A stage moves the rate from where the previous stage ended (0 at the start) to its own, evenly, over its <code>for</code>. So a single <code>{ rate: 100, for: 1s }</code> starts about 50 iterations, not 100. The app does what it is meant to; the text is easy to read the other way.</p>
+  <p><strong>Until then:</strong> To start at the full rate, put <code>{ rate: 100, for: 0s }</code> before it.</p>
+  <p><small>In the manual · Seen in 1.12.1</small></p>
+
+  <h2 id="fixed">Fixed</h2>
+  <p>None yet.</p>
+</main>
+</body>
+</html>
