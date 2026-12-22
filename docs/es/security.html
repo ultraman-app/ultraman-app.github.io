@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/security.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.1">
+<link rel="stylesheet" href="../../docs.css?v=1.12.2">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -132,7 +132,7 @@
 </ul>
 <p><strong>A quién protege:</strong> a ti, porque una copia de tu carpeta de Ultraman, un backup o un disco robado no abren tus secretos sin la contraseña; a tu equipo, porque los secretos nunca viajan por el repositorio.</p>
 <h2 id="redaction">Ocultamiento <a class="self" href="#redaction" aria-label="Ocultamiento">#</a></h2>
-<p>El valor de un secreto no aparece en ningún sitio donde puedas leerlo: respuestas, historial, ejecuciones, reportes de carga, exportaciones (cURL, HTML, CSV), errores, la salida de la terminal y lo que recibe un agente. En su lugar se ve <code>[secret:name]</code>.</p>
+<p>El valor de un secreto no aparece en ningún sitio donde puedas leerlo: respuestas, historial, ejecuciones, reportes de carga, exportaciones (cURL, HTML, CSV), errores, la salida de la terminal y lo que recibe un agente. En su lugar se ve <code>[secret:name]</code>. En lo que envió un request, un secreto guardado que el request no nombra se ve como <code>[secret:vault:name]</code>.</p>
 <ul>
 <li><strong>También cuentan los valores derivados de un secreto:</strong> un header de basic auth construido con él, el secreto codificado para URL o en base64, un valor que el servidor devuelve como eco, y los valores que pasan por variables, bloques, exports y extracts. Ultraman lleva la cuenta de hasta 256 valores de este tipo por cada pipeline y bloque de una ejecución; a partir de ahí, trata toda la variable como un secreto.</li>
 <li><strong>Se oculta antes de recortar.</strong> Un body largo se recorta para que quepa solo después de ocultar los secretos, así que nunca muestra la mitad de uno.</li>
@@ -213,6 +213,6 @@
 <nav class="pager"><a rel="prev" href="getting-started.html"><small>Anterior</small><span>Primeros pasos</span></a><a rel="next" href="requests.html"><small>Siguiente</small><span>Requests</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/security.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.1">
+<link rel="stylesheet" href="../../docs.css?v=1.12.2">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -132,7 +132,7 @@
 </ul>
 <p><strong>Quem isso protege:</strong> você, porque uma cópia da sua pasta do Ultraman, um backup ou um disco roubado não abrem os seus segredos sem a senha; a sua equipe, porque os segredos nunca passam pelo repositório.</p>
 <h2 id="redaction">Ocultação <a class="self" href="#redaction" aria-label="Ocultação">#</a></h2>
-<p>O valor de um segredo não aparece em nenhum lugar onde você possa lê-lo: respostas, histórico, execuções, relatórios de carga, exportações (cURL, HTML, CSV), erros, saída do terminal e o que um agente recebe. No lugar dele aparece <code>[secret:name]</code>.</p>
+<p>O valor de um segredo não aparece em nenhum lugar onde você possa lê-lo: respostas, histórico, execuções, relatórios de carga, exportações (cURL, HTML, CSV), erros, saída do terminal e o que um agente recebe. No lugar dele aparece <code>[secret:name]</code>. No que um request enviou, um segredo salvo que ele não cita aparece como <code>[secret:vault:name]</code>.</p>
 <ul>
 <li><strong>Valores gerados a partir de um segredo também contam:</strong> um header basic-auth montado com ele, o segredo codificado em URL ou em base64, um valor que o servidor devolve como eco e valores repassados por variáveis, blocos, exports e extracts. O Ultraman acompanha até 256 desses valores para cada pipeline e bloco numa execução; passando disso, trata a variável inteira como segredo.</li>
 <li><strong>Ocultado antes de cortar.</strong> Um body longo só é cortado para caber depois que os segredos são ocultados, então ele nunca mostra metade de um.</li>
@@ -213,6 +213,6 @@
 <nav class="pager"><a rel="prev" href="getting-started.html"><small>Anterior</small><span>Primeiros passos</span></a><a rel="next" href="requests.html"><small>Seguinte</small><span>Requests</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.1</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>
