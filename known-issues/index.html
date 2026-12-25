@@ -24,13 +24,18 @@
   <p><a href="../">Back to Ultraman</a></p>
   <p><a href="es/" lang="es" hreflang="es">Español</a> · <a href="pt/" lang="pt" hreflang="pt">Português</a></p>
   <p>What we know is wrong in the published version, in the app or in its manual. We check the manual against the running app sentence by sentence.</p>
-  <p><small>Last updated: 2026-12-24</small></p>
+  <p><small>Last updated: 2026-12-25</small></p>
 
   <h2 id="progress">Where we are</h2>
-  <p>We checked 2258 things our documentation says against the running app, and 322 did not hold. 52 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 3 of the 20 groups of work we split them into. 270 are left.</p>
+  <p>We checked 2258 things our documentation says against the running app, and 322 did not hold. 83 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 4 of the 20 groups of work we split them into. 239 are left.</p>
   <p>None of these fixes is in a published version yet: they come with the next one. Only some of what is left is described below, and a security problem usually waits here until its fix is out.</p>
 
   <h2 id="open">Open</h2>
+  <h3 id="import-plain-credentials">Importing from Postman can leave a token or a password written in the project</h3>
+  <p>When you import a collection, a token in a request’s authorization or a password in its body can stay written as it is in the files of <code>ultraman/requests/</code>, which Sync shares with your team, and the summary doesn’t say so.</p>
+  <p><strong>Until then:</strong> After importing, and before you sync, save each token and password as a secret. Then open its request in Ultraman, write <code>{{secrets.name}}</code> in place of the value and save. If you already synced one, change it where it was issued.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
+
   <h3 id="redirect-address-secret">A run can show a secret in the address of a redirect it didn’t follow</h3>
   <p>When a request with a body is answered with a 307 or 308 to another site, Ultraman doesn’t follow it, but keeps the address in the run. If the server put in it a vault secret that run didn’t use, or a value your <code>hide:</code> rule on <code>location</code> covers, it can be read in the run’s result and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
   <p><strong>Until then:</strong> Before you share a run’s file or its result, look at its <code>location</code> headers. If you already shared one that shows a secret, change that secret.</p>

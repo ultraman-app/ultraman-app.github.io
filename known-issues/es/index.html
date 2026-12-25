@@ -24,13 +24,18 @@
   <p><a href="../../">Volver a Ultraman</a></p>
   <p><a href="../" lang="en" hreflang="en">English</a> · <a href="../pt/" lang="pt" hreflang="pt">Português</a></p>
   <p>Lo que sabemos que está mal en la versión publicada, en la app o en su manual. Comparamos el manual con la app en marcha frase por frase.</p>
-  <p><small>Última actualización: 2026-12-24</small></p>
+  <p><small>Última actualización: 2026-12-25</small></p>
 
   <h2 id="progress">Cómo vamos</h2>
-  <p>Comparamos 2258 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 52 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 3 de los 20 grupos de trabajo en que las dividimos. Quedan 270.</p>
+  <p>Comparamos 2258 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 83 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 4 de los 20 grupos de trabajo en que las dividimos. Quedan 239.</p>
   <p>Ninguno de estos arreglos está todavía en una versión publicada: llegan con la próxima. Abajo se describe solo una parte de lo que falta, y un problema de seguridad normalmente espera a que salga su arreglo para aparecer acá.</p>
 
   <h2 id="open">Abiertos</h2>
+  <h3 id="import-plain-credentials">Importar de Postman puede dejar un token o una contraseña escritos en el proyecto</h3>
+  <p>Al importar una colección, un token en la autorización de una request o una contraseña en su body puede quedar escrito tal cual en los archivos de <code>ultraman/requests/</code>, que Sync comparte con tu equipo, y el resumen no lo avisa.</p>
+  <p><strong>Mientras tanto:</strong> Después de importar, y antes de sincronizar, guardá cada token y cada contraseña como secreto. Después abrí su request en Ultraman, escribí <code>{{secrets.nombre}}</code> en lugar del valor y guardá. Si ya sincronizaste uno, cambialo donde te lo dieron.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
   <h3 id="redirect-address-secret">Una ejecución puede mostrar un secreto en la dirección de una redirección que no siguió</h3>
   <p>Cuando a una request con body le responden un 307 o 308 hacia otro sitio, Ultraman no lo sigue, pero guarda la dirección en la ejecución. Si el servidor puso ahí un secreto de la bóveda que esa ejecución no usaba, o un valor que tapa tu regla <code>hide:</code> sobre <code>location</code>, se puede leer en el resultado y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
   <p><strong>Mientras tanto:</strong> Antes de compartir el archivo o el resultado de una ejecución, mirá sus headers <code>location</code>. Si ya compartiste uno que muestra un secreto, cambiá ese secreto.</p>
