@@ -23,10 +23,34 @@
   <h1>Problemas conocidos</h1>
   <p><a href="../../">Volver a Ultraman</a></p>
   <p><a href="../" lang="en" hreflang="en">English</a> · <a href="../pt/" lang="pt" hreflang="pt">Português</a></p>
-  <p>Lo que sabemos que está mal en la versión publicada, en la app o en su manual. Comparamos el manual con la app en marcha frase por frase, y lo que no se cumple queda listado acá hasta que una versión lo arregle.</p>
-  <p><small>Última actualización: 2026-12-21</small></p>
+  <p>Lo que sabemos que está mal en la versión publicada, en la app o en su manual. Comparamos el manual con la app en marcha frase por frase.</p>
+  <p><small>Última actualización: 2026-12-24</small></p>
+
+  <h2 id="progress">Cómo vamos</h2>
+  <p>Comparamos 2258 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 52 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 3 de los 20 grupos de trabajo en que las dividimos. Quedan 270.</p>
+  <p>Ninguno de estos arreglos está todavía en una versión publicada: llegan con la próxima. Abajo se describe solo una parte de lo que falta, y un problema de seguridad normalmente espera a que salga su arreglo para aparecer acá.</p>
 
   <h2 id="open">Abiertos</h2>
+  <h3 id="redirect-address-secret">Una ejecución puede mostrar un secreto en la dirección de una redirección que no siguió</h3>
+  <p>Cuando a una request con body le responden un 307 o 308 hacia otro sitio, Ultraman no lo sigue, pero guarda la dirección en la ejecución. Si el servidor puso ahí un secreto de la bóveda que esa ejecución no usaba, o un valor que tapa tu regla <code>hide:</code> sobre <code>location</code>, se puede leer en el resultado y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
+  <p><strong>Mientras tanto:</strong> Antes de compartir el archivo o el resultado de una ejecución, mirá sus headers <code>location</code>. Si ya compartiste uno que muestra un secreto, cambiá ese secreto.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
+  <h3 id="hide-short-resume">“Ejecutar desde aquí” puede mostrar un valor corto que tapa una regla <code>hide:</code></h3>
+  <p>Después de una ejecución fallida, “Ejecutar desde aquí” usa las respuestas que ya tenía. Si un paso posterior extrae un campo que tapa tu regla <code>hide:</code> y su valor tiene menos de 8 caracteres (un PIN, un código de un solo uso), se puede leer en la ejecución y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
+  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero: ahí el valor queda tapado. Si compartiste una ejecución hecha con “Ejecutar desde aquí”, cambiá el valor si todavía sirve.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
+  <h3 id="hide-asks-secret">“Ejecutar desde aquí” puede pedir un secreto que no existe</h3>
+  <p>Si un paso anterior extrajo un campo que tapa una regla <code>hide:</code>, “Ejecutar desde aquí” pide un secreto con el nombre de la regla (<code>secrets.hide.token</code>) y no puede seguir.</p>
+  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
+  <h3 id="subscribe-window">La ventana rechaza un pipeline con un paso <code>subscribe</code></h3>
+  <p>Al guardarlo, ejecutarlo o abrir su prueba de carga desde la ventana dice <code>unknown step type: subscribe</code>.</p>
+  <p><strong>Mientras tanto:</strong> Escribí el paso en el archivo YAML y ejecutalo con <code>ultraman run --local</code>.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
   <h3 id="run-one-pipeline"><code>ultraman run</code> acepta un solo nombre de pipeline</h3>
   <p><code>ultraman run a b</code> se rechaza (código de salida 2) y no se envía nada. Un paso de CI que pasa varios nombres en un mismo comando falla igual.</p>
   <p><strong>Mientras tanto:</strong> Correlas con <code>--all</code>, dales un tag en común y usá <code>--tag</code>, o usá un comando por pipeline.</p>

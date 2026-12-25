@@ -23,10 +23,34 @@
   <h1>Known issues</h1>
   <p><a href="../">Back to Ultraman</a></p>
   <p><a href="es/" lang="es" hreflang="es">Español</a> · <a href="pt/" lang="pt" hreflang="pt">Português</a></p>
-  <p>What we know is wrong in the published version, in the app or in its manual. We check the manual against the running app sentence by sentence, and what does not hold is listed here until a version fixes it.</p>
-  <p><small>Last updated: 2026-12-21</small></p>
+  <p>What we know is wrong in the published version, in the app or in its manual. We check the manual against the running app sentence by sentence.</p>
+  <p><small>Last updated: 2026-12-24</small></p>
+
+  <h2 id="progress">Where we are</h2>
+  <p>We checked 2258 things our documentation says against the running app, and 322 did not hold. 52 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 3 of the 20 groups of work we split them into. 270 are left.</p>
+  <p>None of these fixes is in a published version yet: they come with the next one. Only some of what is left is described below, and a security problem usually waits here until its fix is out.</p>
 
   <h2 id="open">Open</h2>
+  <h3 id="redirect-address-secret">A run can show a secret in the address of a redirect it didn’t follow</h3>
+  <p>When a request with a body is answered with a 307 or 308 to another site, Ultraman doesn’t follow it, but keeps the address in the run. If the server put in it a vault secret that run didn’t use, or a value your <code>hide:</code> rule on <code>location</code> covers, it can be read in the run’s result and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
+  <p><strong>Until then:</strong> Before you share a run’s file or its result, look at its <code>location</code> headers. If you already shared one that shows a secret, change that secret.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
+
+  <h3 id="hide-short-resume">“Run from here” can show a short value that a <code>hide:</code> rule covers</h3>
+  <p>After a failed run, “Run from here” uses the answers it already had. If a step after that point extracts a field your <code>hide:</code> rule covers and its value has fewer than 8 characters (a PIN, a one-time code), it can be read in the run and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
+  <p><strong>Until then:</strong> Run the whole pipeline instead: there the value stays hidden. If you shared a run made with “Run from here”, change the value if it is still valid.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
+
+  <h3 id="hide-asks-secret">“Run from here” can ask for a secret that doesn’t exist</h3>
+  <p>If an earlier step extracted a field that a <code>hide:</code> rule covers, “Run from here” asks for a secret named after the rule (<code>secrets.hide.token</code>) and can’t go on.</p>
+  <p><strong>Until then:</strong> Run the whole pipeline.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
+
+  <h3 id="subscribe-window">The window refuses a pipeline with a <code>subscribe</code> step</h3>
+  <p>Saving it, running it or opening its load test from the window says <code>unknown step type: subscribe</code>.</p>
+  <p><strong>Until then:</strong> Write the step in the YAML file and run it with <code>ultraman run --local</code>.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
+
   <h3 id="run-one-pipeline"><code>ultraman run</code> takes one pipeline name</h3>
   <p><code>ultraman run a b</code> is refused (exit code 2) and nothing is sent. A CI step that passes several names in one command fails the same way.</p>
   <p><strong>Until then:</strong> Run them with <code>--all</code>, give them a shared tag and use <code>--tag</code>, or use one command per pipeline.</p>
