@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/ci.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -136,7 +136,7 @@
     load: checkout-peak
     env: staging
     allow: api_key=https://staging.example.com</code></pre>
-<p>Os limiares do teste decidem o código de saída: ele passa quando todos se mantiveram e o veredito é aguenta, enfileira ou limitado. O que cada um significa está em <a href="load.html">Carga</a>. Dois cuidados numa máquina de build:</p>
+<p>Os limiares do teste decidem o código de saída: ele passa quando todos se mantiveram, o veredito é aguenta, enfileira ou limitado, e os blocos antes e depois passaram. O que cada um significa está em <a href="load.html">Carga</a>. Dois cuidados numa máquina de build:</p>
 <ul>
 <li>Faça carga só contra uma API sua, e dimensione o teste para o runner: um runner compartilhado é um computador pequeno, e um veredito limitado diz que os números descrevem o runner, não o servidor.</li>
 <li><code>--baseline last</code> compara com o último relatório salvo em <code>ultraman/loads/</code>, e um runner novo não tem nenhum, então não aparece nada. Guarde o relatório que você quer usar na comparação (como artifact ou num cache), restaure-o antes da execução e passe o caminho dele: <code>--baseline previous/load.json</code>. <code>--output load.json</code> grava o relatório para guardar.</li>
@@ -145,7 +145,7 @@
 <p>Um job depois de um deploy pode conferir se o ambiente novo responde como o antigo, ou como o tipo dele:</p>
 <pre tabindex="0"><code>ultraman run --tag smoke --compare dev,stg --junit reports/compare.xml
 ultraman run --tag smoke --env stg --compare schema --junit reports/types.xml</code></pre>
-<p>Saída 1 significa uma diferença (ou uma execução que falhou), e 2 que nada pôde ser comparado, então nenhum dos dois passa em silêncio. Um runner não tem terminal para perguntar sobre um passo comparado que escreve: informe os ambientes com <code>--allow-write dev,stg</code>, ou compare só passos que leem. <code>--yes</code> não cobre isso. O arquivo JUnit lista os caminhos que diferem, não os valores de lá. Veja <a href="compare.html">Comparar</a>.</p>
+<p>Saída 1 significa uma diferença (ou uma execução que falhou), e 2 que nada foi enviado ou que um passo não pôde ser comparado, então nenhum dos dois passa em silêncio. Um runner não tem terminal para perguntar sobre um passo que escreve, então um deles para a comparação (saída 2) antes de enviar qualquer coisa: informe os ambientes com <code>--allow-write dev,stg</code>, ou compare pipelines que só leem. Um login que é um POST conta. <code>--yes</code> não cobre isso. O arquivo JUnit lista os caminhos que diferem, não os valores de lá. Veja <a href="compare.html">Comparar</a>.</p>
 <h3 id="compare-recipe">Depois de cada deploy em staging <a class="self" href="#compare-recipe" aria-label="Depois de cada deploy em staging">#</a></h3>
 <p>Um workflow que roda quando um deploy em staging termina bem, compara o staging com a produção e deixa o resultado no commit implantado: quais caminhos diferem, com contagens e códigos de status, nunca os valores dos corpos. Também pode ser executado à mão.</p>
 <pre tabindex="0"><code>name: Compare staging with production
@@ -199,8 +199,8 @@ jobs:
 <p>O que cada parte faz:</p>
 <ul>
 <li><strong>Quando:</strong> <code>deployment_status</code> com sucesso e o ambiente <code>staging</code> (use o nome do ambiente do seu deploy), ou <code>workflow_dispatch</code>. Nunca use <code>pull_request_target</code> para isso: ele roda o código de um pull request com os seus segredos. Use <code>deployment_status</code> só se as branches que fazem deploy em staging forem branches em que apenas a sua equipe pode fazer push: roda o arquivo de workflow do próprio commit implantado, com os seus segredos, e com ele as linhas <code>allow</code> dele.</li>
-<li><strong>O que é comparado:</strong> <code>--tag smoke</code> escolhe as pipelines com a tag <code>smoke</code> que têm um bloco <code>compare:</code>, e <code>stg,prod</code> precisam ser dois arquivos em <code>ultraman/envs/</code>. Compare uma tag de passos que só leem: um passo comparado que escreve precisa de <code>--allow-write stg,prod</code> pelo nome, e uma tag smoke não deveria alterar os dados da produção.</li>
-<li><strong>O código de saída:</strong> a ação sai como o comando. O 1 (uma diferença, ou a execução de um lado falhou) e o 2 (nada pôde ser comparado) fazem o job falhar, então uma passagem em silêncio nunca é uma comparação vazia. O último passo roda de qualquer jeito (<code>if: always()</code>).</li>
+<li><strong>O que é comparado:</strong> <code>--tag smoke</code> escolhe as pipelines com a tag <code>smoke</code> que têm um bloco <code>compare:</code>, e <code>stg,prod</code> precisam ser dois arquivos em <code>ultraman/envs/</code>. Compare uma tag de pipelines que só leem: qualquer passo que escreve precisa de <code>--allow-write stg,prod</code> pelo nome, e uma tag smoke não deveria alterar os dados da produção.</li>
+<li><strong>O código de saída:</strong> a ação sai como o comando. O 1 (uma diferença, ou a execução de um lado falhou) e o 2 (nada foi enviado, ou um passo não pôde ser comparado) fazem o job falhar, então uma passagem em silêncio nunca é uma comparação vazia. O último passo roda de qualquer jeito (<code>if: always()</code>).</li>
 <li><strong>As permissões:</strong> <code>statuses: write</code> deixa o job registrar um status no commit, que aparece no commit implantado e no pull request dele; <code>contents: read</code> é o checkout. Só os segredos que as pipelines usam são mapeados para <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>, e <code>allow</code> diz para onde cada um pode ir.</li>
 <li><strong>O que ele diz:</strong> o texto é montado com as linhas de falha do arquivo JUnit (a contagem e até 20 JSONPaths, veja <a href="compare.html#junit">Comparar</a>), cortado nos 140 caracteres que um status aceita (<code>cut -c</code> conta bytes, então um caractere multibyte no fim pode ser partido). Se o relatório não existe porque a ação falhou logo no início, ele diz isso. Ele nunca lê o log da execução, a saída de <code>--verbose</code> nem uma resposta.</li>
 </ul>
@@ -280,6 +280,6 @@ ultraman:
 <nav class="pager"><a rel="prev" href="cli.html"><small>Anterior</small><span>O terminal</span></a><a rel="next" href="team.html"><small>Seguinte</small><span>Trabalho em equipe</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -101,7 +101,7 @@
 <p>Under <strong>More</strong>:</p>
 <ul>
 <li><strong>Setup block</strong>: runs once per user before its first iteration (log in once per user).</li>
-<li><strong>Before and after</strong>: a block once per test (seed data, clean up).</li>
+<li><strong>Before and after</strong>: a block once per test (seed data, clean up). A step that fails in one fails the run: a failed before stops the test before any user starts; a failed after (say, a check on a count only the server keeps) fails it whatever the verdict, which says so first, and the JUnit has a failing case for it. In the file, a block&#39;s <code>with</code> can pass on what before exported: <code>after: { block: verify, with: { id: &quot;{{secret_id}}&quot; } }</code>. A name that nothing gives (not an input, not in before&#39;s <code>exports:</code>, not a column of a setup&#39;s data file) is refused before the load starts, so a typo never waits for a long load&#39;s end. When the after fails, the verdict reads <strong>After failed</strong>, in the fail colour, here, in Previous loads and in the exported report.</li>
 <li><strong>Cookies</strong>: each user has its own cookie jar.</li>
 <li><strong>Data file</strong>: a CSV or JSON inside the project; each row is one user&#39;s (or one iteration&#39;s) values.</li>
 <li><strong>Pause, max</strong> and <strong>pacing</strong>: a random pause between the <strong>pause between iterations</strong> (beside the users) and this maximum, and a minimum time per iteration.</li>
@@ -129,7 +129,8 @@
 <h2 id="report">The report <a class="self" href="#report" aria-label="The report">#</a></h2>
 <p>At the end, a verdict in words (it held, it queued, it broke…), the latencies (p50, p95, p99, max), throughput, errors per step with one failed request kept for each, where the time went, and APDEX if the test asks for it.</p>
 <ul>
-<li><strong>Thresholds</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) pass or fail the run; <code>warn</code> levels only warn.</li>
+<li><strong>Thresholds</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) pass or fail the run; <code>warn</code> levels only warn. When one fails, the verdict reads <strong>Threshold failed</strong> in the fail colour (Rejects and Broken keep their own word, and After failed comes first); a <code>warn</code> leaves the verdict as it is.</li>
+<li><strong>Answers by status</strong>: in the file, a request&#39;s <code>codes</code> limits how many of its answers had a status class or an exact code: <code>steps: { reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0, &quot;410&quot;: { min: 90 } } } }</code> (a bare number is the most allowed). The editor&#39;s rows don&#39;t show them and saving keeps them.</li>
 <li><strong>Compare with</strong> puts a report against an earlier one; <strong>Previous loads</strong> shows the last runs of the test as three lines (p95, requests/s, errors).</li>
 <li><strong>Export</strong> (in the report&#39;s header) writes a self-contained HTML page or CSV files.</li>
 </ul>
@@ -170,13 +171,13 @@
 <ul>
 <li><strong>Whoever owns the API:</strong> the target is shown before the test starts, with a reminder to test only an API of your own.</li>
 <li><strong>You:</strong> brakes hold or stop users when your own computer is overloaded or low on memory, instead of freezing it.</li>
-<li><strong>Your team:</strong> a load test never holds a secret; its <code>inputs</code> can&#39;t carry <code>secrets.</code> or <code>env.</code> values. The reports in <code>ultraman/loads/</code> stay on your machine. See <a href="security.html#stored">where things are stored</a>.</li>
+<li><strong>Your team:</strong> a load test can&#39;t read a secret (its <code>inputs</code> can&#39;t carry <code>secrets.</code> or <code>env.</code> values), and one that holds the value of one of your vault&#39;s secrets isn&#39;t saved. Another password written in it is saved, with a warning that Sync shares it. While the vault is locked, a test with a description, or whose <code>inputs</code> or <code>with</code> values hold text or a number of four characters or more, asks you to unlock before it is saved; its name and the names of its fields aren&#39;t checked then. The reports in <code>ultraman/loads/</code> stay on your machine. See <a href="security.html#stored">where things are stored</a>.</li>
 <li><strong>Whoever owns the server:</strong> an MCP load is a load like any other: the target is shown before it starts, and a user never holds more than 8 servers&#39; sessions at once.</li>
 <li><strong>Whoever keeps the logs:</strong> a load&#39;s report reads the environment&#39;s log source once, with the same yeses as the Logs tab (the host, the credential, the query). The lines stay in memory: they are never written to the report, the history or a file. They are hidden for your secrets, and for the values the load itself obtained (its users&#39; sign-in tokens) while Ultraman still holds them; a report opened later, or from a load run in the terminal, is hidden with the vault&#39;s secrets only, and says so.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Previous</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Next</small><span>Environments and secrets</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

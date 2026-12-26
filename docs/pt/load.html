@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -101,7 +101,7 @@
 <p>Em <strong>Mais</strong>:</p>
 <ul>
 <li><strong>Bloco de preparação</strong>: executa uma vez por usuário, antes da primeira iteração (para fazer login uma vez por usuário).</li>
-<li><strong>Antes e depois</strong>: um bloco que executa uma vez por teste (carregar dados, limpar).</li>
+<li><strong>Antes e depois</strong>: um bloco que executa uma vez por teste (carregar dados, limpar). Um passo que falha em um deles faz a execução falhar: se o antes falha, o teste para antes de qualquer usuário começar; se o depois falha (por exemplo, um check sobre uma contagem que só o servidor mantém), ele falha seja qual for o veredito, que diz isso primeiro, e o JUnit tem um caso com falha para ele. No arquivo, o <code>with</code> de um bloco pode passar o que o antes exportou: <code>after: { block: verify, with: { id: &quot;{{secret_id}}&quot; } }</code>. Um nome que nada fornece (nem um input, nem algo dos <code>exports:</code> do antes, nem uma coluna do arquivo de dados de um setup) é recusado antes de a carga começar, então um erro de digitação nunca espera o fim de uma carga longa. Se o depois falha, o veredito diz <strong>O after falhou</strong>, na cor de falha, aqui, em Cargas anteriores e no relatório exportado.</li>
 <li><strong>Cookies</strong>: cada usuário guarda os seus próprios cookies.</li>
 <li><strong>Arquivo de dados</strong>: um CSV ou JSON dentro do projeto; cada linha traz os valores de um usuário (ou de uma iteração).</li>
 <li><strong>Pausa, máximo</strong> e <strong>ritmo</strong>: uma pausa aleatória entre a <strong>pausa entre iterações</strong> (ao lado dos usuários) e este máximo, e um tempo mínimo por iteração.</li>
@@ -129,7 +129,8 @@
 <h2 id="report">O relatório <a class="self" href="#report" aria-label="O relatório">#</a></h2>
 <p>No fim, vêm um veredito em palavras (aguentou, enfileirou, quebrou…), as latências (p50, p95, p99, máx.), o throughput, os erros por passo com uma request com falha guardada para cada um, para onde foi o tempo e o APDEX, se o teste pedir.</p>
 <ul>
-<li>Os <strong>limiares</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) aprovam ou reprovam a execução; os níveis <code>warn</code> só avisam.</li>
+<li>Os <strong>limiares</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) aprovam ou reprovam a execução; os níveis <code>warn</code> só avisam. Se um falha, o veredito diz <strong>Um limiar falhou</strong> na cor de falha (Rejeita e Quebrada mantêm a sua palavra, e O after falhou vem primeiro); um <code>warn</code> deixa o veredito como está.</li>
+<li><strong>Respostas por status</strong>: no arquivo, <code>codes</code> numa request limita quantas das suas respostas tiveram uma classe de status ou um código exato: <code>steps: { reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0, &quot;410&quot;: { min: 90 } } } }</code> (um número sozinho é o máximo permitido). As linhas do editor não os mostram e salvar os mantém.</li>
 <li><strong>Comparar com</strong> compara um relatório com um anterior; <strong>Cargas anteriores</strong> mostra as últimas execuções do teste em três linhas (p95, requests/s, erros).</li>
 <li><strong>Exportar</strong> (no cabeçalho do relatório) gera uma página HTML autocontida ou arquivos CSV.</li>
 </ul>
@@ -170,13 +171,13 @@
 <ul>
 <li><strong>Quem é dono da API:</strong> o alvo aparece antes de o teste começar, com um lembrete para testar só uma API sua.</li>
 <li><strong>Você:</strong> freios seguram ou param usuários quando o seu computador fica sobrecarregado ou com pouca memória, em vez de deixá-lo travar.</li>
-<li><strong>Sua equipe:</strong> um teste de carga nunca guarda um segredo; os <code>inputs</code> dele não podem levar valores <code>secrets.</code> nem <code>env.</code>. Os relatórios em <code>ultraman/loads/</code> ficam na sua máquina. Veja <a href="security.html#stored">onde as coisas ficam guardadas</a>.</li>
+<li><strong>Sua equipe:</strong> um teste de carga não pode ler um segredo (os <code>inputs</code> dele não podem levar valores <code>secrets.</code> nem <code>env.</code>), e um que tenha o valor de um dos segredos do seu cofre não é salvo. Outra senha escrita nele é salva, com um aviso de que o Sync a compartilha. Com o cofre bloqueado, um teste com descrição, ou cujos valores de <code>inputs</code> ou <code>with</code> tenham um texto ou um número de quatro caracteres ou mais, pede para desbloquear antes de ser salvo; nesse caso, o nome dele e os nomes dos campos não são verificados. Os relatórios em <code>ultraman/loads/</code> ficam na sua máquina. Veja <a href="security.html#stored">onde as coisas ficam guardadas</a>.</li>
 <li><strong>Quem for dono do servidor:</strong> uma carga MCP é uma carga como qualquer outra: o alvo é mostrado antes de começar, e um usuário nunca mantém mais de 8 sessões de servidores ao mesmo tempo.</li>
 <li><strong>Quem guarda os logs:</strong> o relatório de uma carga lê a fonte de logs do ambiente uma vez, com as mesmas permissões da aba Logs (o host, a credencial, a consulta). As linhas ficam na memória: nunca são escritas no relatório, no histórico nem em um arquivo. Ficam ocultos os seus segredos e os valores que a própria carga obteve (os tokens de login dos seus usuários) enquanto o Ultraman ainda os tem; um relatório aberto depois, ou de uma carga rodada no terminal, é ocultado só com os segredos do cofre, e diz isso.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Seguinte</small><span>Ambientes e segredos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

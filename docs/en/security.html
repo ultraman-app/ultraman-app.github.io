@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/security.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -83,7 +83,7 @@
 <li>a folder you haven&#39;t trusted sends nothing and runs no git;</li>
 <li>a secret&#39;s value doesn&#39;t show: everywhere you can read it, it says <code>[secret:name]</code>.</li>
 </ul>
-<p>A yes is yours. It is stored on your computer, never in the project, so whoever wrote a pipeline can&#39;t say yes for you. When Ultraman can&#39;t ask (a terminal with nobody at it, a CI runner), it stops instead of sending. The only way around the questions is one you choose yourself: <code>--yes</code> in a terminal or <code>yes: true</code> in CI, meant for branches only your team can change.</p>
+<p>A yes is yours. It is stored on your computer, never in the project, so whoever wrote a pipeline can&#39;t say yes for you. When Ultraman can&#39;t ask (a terminal with nobody at it, a CI runner), it stops instead of sending. The only way around the questions is one you choose yourself: <code>--yes</code> in a terminal or <code>yes: true</code> in CI, meant for branches only your team can change. A compare&#39;s <a href="compare.html#writes">writes</a> are the exception: <code>--yes</code> doesn&#39;t cover them.</p>
 <p><strong>See it for yourself</strong>, in your own project:</p>
 <ul>
 <li>Point a request that uses <code>{{secrets.x}}</code> at a host you haven&#39;t allowed for that secret and press <strong>Send</strong>: the question appears before anything leaves. Press Esc and nothing is sent.</li>
@@ -92,25 +92,31 @@
 </ul>
 <p>The rest of this page says how each part works, who it protects, and <a href="security.html#limits">what it doesn&#39;t cover</a>.</p>
 <h2 id="consent">When Ultraman asks <a class="self" href="#consent" aria-label="When Ultraman asks">#</a></h2>
-<p>Ultraman asks before it sends a secret to an origin you haven&#39;t allowed for that secret in this project, and before it sends a file from outside <code>ultraman/files/</code>. The question names what goes where. The safe choice comes first and has the focus; Cancel (or Esc) sends nothing.</p>
-<p><strong>A secret to a new origin.</strong> The window asks &quot;Send the secret <code>token</code> to <code>https://api.example.com</code>?&quot; and reminds you that if someone else wrote the request, you should check the host is yours. The value itself is never shown.</p>
+<p>Ultraman asks before it does any of these for the first time in a project: send a secret to an origin, send a file from outside <code>ultraman/files/</code>, present your client certificate, or trust a CA for a server. It asks once, in one list with a row per permission: what goes, and where.</p>
 <div class="table-wrap" tabindex="0"><table>
-<thead><tr><th scope="col">Choice</th><th scope="col">What it does</th></tr></thead>
+<thead><tr><th scope="col">Row</th><th scope="col">What it covers</th></tr></thead>
 <tbody>
-<tr><td><strong>Use another value, just this once</strong> (the default)</td><td>You type a value for this send only; the saved secret stays on your computer.</td></tr>
-<tr><td><strong>Send it, just this once</strong></td><td>It goes this time; Ultraman asks again next time.</td></tr>
-<tr><td><strong>Allow https://api.example.com for this secret</strong></td><td>From now on, in this project, this secret goes to that origin without asking.</td></tr>
-<tr><td><strong>Cancel</strong></td><td>Nothing is sent.</td></tr>
+<tr><td><strong>Send your secret `token` to `api.example.com`</strong></td><td>One secret and one origin: another host, another port or another secret asks again. The value is never shown.</td></tr>
+<tr><td><strong>Send the token made from `client-secret` to …</strong></td><td>A machine sign-in&#39;s token, to the server it is for.</td></tr>
+<tr><td><strong>Send the file `report.pdf` to …</strong></td><td>One file from outside <code>ultraman/files/</code>, at that path, for the servers the row names. If the run only learns a server on its way, the row says so. Remembered in the project, the yes is for that path wherever it goes.</td></tr>
+<tr><td><strong>Present your certificate to …</strong></td><td>The certificate you set for that host in <a href="requests.html#proxy">Network settings</a>, used by a request or by the environment&#39;s logs: it tells that server who you are.</td></tr>
+<tr><td><strong>Trust the CA `dev-ca.pem` for …</strong></td><td>One CA, wherever its file is, for one server. If the file changes, it asks again. Whoever controls a CA can pose as that server.</td></tr>
 </tbody>
 </table></div>
-<p>A yes covers one secret and one origin: the same secret to another host or port asks again, and so does another secret to the same host. A <code>host</code> header can&#39;t be set on a request: Ultraman sends the URL&#39;s host, and a request that names another one fails before anything is sent.</p>
-<p><strong>A file from outside `ultraman/files/`.</strong> The window asks &quot;Send a file from outside ultraman/files?&quot;, with the path and where it goes, and says that whoever wrote the path picked the file. <strong>Choose the file</strong> (desktop window) lets you pick it yourself, in the project or copied into it; <strong>Send it, and remember this file</strong> lets it go from now on in this project; Cancel sends nothing.</p>
-<p><strong>Your client certificate to a new origin.</strong> With a client certificate set for a host in <a href="requests.html#proxy">Network settings</a>, the first request a project sends there asks &quot;Present your client certificate to <code>https://api.example.com</code>?&quot;: the certificate tells that server who you are. <strong>Send it, just this once</strong> or <strong>Allow https://api.example.com for your certificate</strong>, as for a secret; Cancel sends nothing.</p>
+<p>Every row starts unticked. Open one to see which requests use it, with their number in the pipeline. Tick what you allow:</p>
+<ul>
+<li><strong>A pipeline or a collection</strong> runs with what you ticked. A step that needs something unticked isn&#39;t sent, and the result says so.</li>
+<li><strong>A single request, a load or a compare</strong> goes only when every row is ticked.</li>
+<li><strong>Remember what&#39;s ticked in this project</strong> keeps those yeses for the next time; without it, they last for this one.</li>
+<li><strong>Cancel</strong> (or Esc) sends nothing. It has the focus when the list opens.</li>
+</ul>
+<p>A secret&#39;s row also has <strong>Use another value, just this once</strong>: you type a value for this time only, and the saved secret stays on your computer. A file&#39;s row has <strong>Choose the file</strong> (desktop window): you pick it yourself, in the project or copied into it. If someone else wrote the request, check that the host is yours before you tick it.</p>
+<p>A <code>host</code> header can&#39;t be set on a request: Ultraman sends the URL&#39;s host, and a request that names another one fails before anything is sent.</p>
 <p><strong>In the terminal.</strong> <code>ultraman run</code> lists what the run would send that you haven&#39;t said yes to, names the file to look at, and asks:</p>
 <pre tabindex="0"><code>  y  yes, just this once
   a  always: allow these for this project
   N  no, send nothing (default)</code></pre>
-<p>Enter, Ctrl+C or Ctrl+D is a no. In a folder you haven&#39;t trusted, <code>a</code> also trusts it. With no terminal to ask in, the run stops with exit code 2 before sending anything. <code>--yes</code> says yes to everything for that one run and remembers nothing; in CI, list what may go where instead (<a href="security.html#ci">In CI</a>).</p>
+<p>Enter, Ctrl+C or Ctrl+D is a no. In a folder you haven&#39;t trusted, <code>a</code> also trusts it. With no terminal to ask in, the run stops with exit code 2 before sending anything. <code>--yes</code> says yes to everything for that one run, except a compare&#39;s <a href="compare.html#writes">writes</a>, and remembers nothing; in CI, list what may go where instead (<a href="security.html#ci">In CI</a>).</p>
 <p><strong>Who it protects:</strong> you, when you run a request someone else wrote; your team, because a teammate&#39;s change can&#39;t point your secret at a new host without you seeing it; CI, which refuses instead of sending.</p>
 <h2 id="trusted-folders">Trusted folders and restricted mode <a class="self" href="#trusted-folders" aria-label="Trusted folders and restricted mode">#</a></h2>
 <p>The first time you open a folder, Ultraman asks &quot;Do you trust this folder?&quot;: its pipelines and requests can send your secrets and files to any server, and its git settings can run commands on your computer.</p>
@@ -126,13 +132,14 @@
 <p>Secret values live in a vault on your computer: <code>vault.json</code> and <code>secrets.enc</code> in <code>~/.ultraman/</code> (or the folder <code>ULTRAMAN_HOME</code> names). They are never in the project, so git never carries them: a project holds only references like <code>{{secrets.token}}</code>.</p>
 <ul>
 <li><strong>Encryption.</strong> A random key encrypts the secrets (AES-256-GCM). That key is stored only wrapped by a key derived from your master password (scrypt). The password needs at least 8 characters; a long phrase is better.</li>
-<li><strong>Locking.</strong> The window asks for the password the first time a run needs a secret. The vault locks again after 30 idle minutes. The lock at the top (<strong>Secrets: lock, password</strong>) locks it now or changes the password. Locking also ends the WebSocket and SSE sessions that read a secret from the vault.</li>
+<li><strong>Locking.</strong> The window asks for the password the first time a run needs a secret. The vault locks again after 30 idle minutes. The lock at the top (<strong>Secrets: lock, password</strong>) locks it now or changes the password. Locking also ends the WebSocket and SSE sessions that read a secret from the vault, or whose messages were being checked against it.</li>
+<li><strong>While it can&#39;t be checked.</strong> If your project names a secret the vault holds, or Ultraman can&#39;t tell which secrets it holds, a locked vault means it can&#39;t look for your secrets in what a server answers. Sends, runs and loads that need no secret from the vault go on, but what is saved of them keeps statuses, times, header names and each check&#39;s result, with no body and no value from the answer. A load&#39;s report has no error text a server wrote, on screen too. An answer on your screen in the window shows as it came, so it can show a saved secret the server handed back. Saving an answer as an example, saving a GraphQL schema, importing an OpenAPI document or an MCP server&#39;s tools, and an agent&#39;s calls that send, or that read or write what a server answered, ask you to unlock first.</li>
 <li><strong>No recovery.</strong> Nobody can open the vault without the password, Ultraman included. If you forget it, <strong>Forgot it?</strong> deletes every saved secret so you can start again.</li>
 <li><strong>Remember on this machine</strong> (desktop window only, off by default) keeps the vault&#39;s key in your system keychain so the vault opens without asking. On Windows and Linux other apps you run can read that entry; on macOS the Keychain asks first. The terminal never uses it: the CLI always asks for the password, or takes <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> variables instead (<a href="environments.html#secrets">Secrets</a>).</li>
 </ul>
 <p><strong>Who it protects:</strong> you, because a copy of your Ultraman folder, a backup or a stolen disk doesn&#39;t open your secrets without the password; your team, because secrets never travel through the repository.</p>
 <h2 id="redaction">Redaction <a class="self" href="#redaction" aria-label="Redaction">#</a></h2>
-<p>A secret&#39;s value doesn&#39;t appear where you can read it: responses, history, runs, load reports, exports (cURL, HTML, CSV), errors, terminal output and what an agent receives. It shows as <code>[secret:name]</code>. In what a request sent, a saved secret the request didn&#39;t name itself shows as <code>[secret:vault:name]</code>.</p>
+<p>A secret&#39;s value doesn&#39;t appear where you can read it: responses, history, runs, load reports, exports (cURL, HTML, CSV), errors, terminal output and what an agent receives. It shows as <code>[secret:name]</code>. In what a request sent, a saved secret the request didn&#39;t name itself shows as <code>[secret:vault:name]</code>. A locked vault changes what is checked and what is saved: see <a href="security.html#vault">The vault</a>.</p>
 <ul>
 <li><strong>Values made from a secret count too:</strong> a basic-auth header built from it, the secret URL-encoded or in base64, a value the server echoes back, and values passed on through variables, blocks, exports and extracts. Ultraman keeps up to 256 such values for each pipeline and block in a run; past that, it treats the whole variable as a secret.</li>
 <li><strong>Hidden before it&#39;s cut.</strong> A long body is cut to fit only after secrets are hidden, so it never shows half of one.</li>
@@ -141,11 +148,12 @@
 </ul>
 <h2 id="files">Files a request sends <a class="self" href="#files" aria-label="Files a request sends">#</a></h2>
 <p>Only files in <code>ultraman/files/</code> go out without asking. That is the folder your project shares on purpose: when you pick a file from elsewhere in the window, Ultraman offers <strong>Copy it into the project</strong>, and git sync shares it with your team.</p>
-<p>Any other file a request reads (a body, a multipart part, a stream message, a custom CA) asks once (<a href="security.html#consent">When Ultraman asks</a>) and isn&#39;t used until you say yes. That includes files elsewhere in the repository, hidden files and folders like <code>.env</code>, <code>.npmrc</code> or <code>.git</code> (even inside <code>ultraman/files/</code>), and this computer&#39;s own folders under <code>ultraman/</code> (local values, history, runs, reports).</p>
+<p>Any other file a request reads (a body, a multipart part, a stream message) asks once (<a href="security.html#consent">When Ultraman asks</a>) and isn&#39;t used until you say yes. That includes files elsewhere in the repository, hidden files and folders like <code>.env</code>, <code>.npmrc</code> or <code>.git</code> (even inside <code>ultraman/files/</code>), and this computer&#39;s own folders under <code>ultraman/</code> (local values, history, runs, reports).</p>
 <p>Ultraman also doesn&#39;t follow symbolic links (or Windows junctions) inside <code>ultraman/</code>. If a file there is a link, a dialog says where it points and nothing is saved through it; <strong>Save as a regular file here</strong> replaces the link instead.</p>
 <p><strong>Who it protects:</strong> you, your team and CI: a shared pipeline or a pull request can&#39;t make a request send your SSH keys, a <code>.env</code> file or a checkout&#39;s credentials without someone saying yes.</p>
 <h2 id="redirects">Redirects <a class="self" href="#redirects" aria-label="Redirects">#</a></h2>
-<p>When a server redirects a request to another origin, Ultraman drops the <code>authorization</code>, <code>cookie</code> and <code>proxy-authorization</code> headers. If the request carries a secret in another header, its custom headers stay behind too. A 307 or 308 that would resend a body to another origin isn&#39;t followed (a password in it is as private as a secret): you get the redirect itself as the response. A redirect from <code>https</code> to <code>http</code> is refused, and a WebSocket or SSE handshake never follows a redirect.</p>
+<p>When a server redirects a request to another origin, Ultraman drops the <code>authorization</code>, <code>cookie</code> and <code>proxy-authorization</code> headers. If any other header carries a secret or a token, or has a credential&#39;s name (<code>x-api-key</code>), that header and every custom one stay behind too, a <code>user-agent</code> that holds a secret included. A CA you trusted for the first server isn&#39;t used for the second one, unless you allowed it there too.</p>
+<p>A 307 or 308 to another origin isn&#39;t followed when it would resend a body there (a password in it is as private as a secret) or a request that isn&#39;t a GET, HEAD or OPTIONS, with a body or not (a DELETE): you get the redirect itself as the response. A redirect from <code>https</code> to <code>http</code> is refused, and a WebSocket or SSE handshake never follows a redirect.</p>
 <p><strong>Who it protects:</strong> you: the yes you gave for one host doesn&#39;t follow a redirect to another.</p>
 <h2 id="local-server">The local server <a class="self" href="#local-server" aria-label="The local server">#</a></h2>
 <p>The window, the <code>ultraman</code> command and the agent bridge talk to one local server per project (<code>ultraman serve</code>). It listens only on <code>127.0.0.1</code>, and:</p>
@@ -168,7 +176,7 @@
 </ul>
 <p><strong>Who it protects:</strong> you, when something the agent reads tries to steer it: nothing runs or leaves without your click.</p>
 <h2 id="ci">In CI <a class="self" href="#ci" aria-label="In CI">#</a></h2>
-<p>A runner has no vault and nobody to ask. Secrets come from <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> variables (<a href="environments.html#ci-secrets">In CI</a>) and are hidden like any other. With the GitHub Action, the <code>allow</code> input lists which secret may go to which origin; anything else is refused before it is sent. <code>yes: true</code> (or <code>--yes</code>) turns the questions off: use it only for branches only your team can push to. Only <code>ultraman/files/</code> goes out without a yes here too, and the action refuses to run next to the job&#39;s checkout token. The details are in <a href="ci.html">CI</a>.</p>
+<p>A runner has no vault and nobody to ask. Secrets come from <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code> variables (<a href="environments.html#ci-secrets">In CI</a>) and are hidden like any other. With the GitHub Action, the <code>allow</code> input lists which secret may go to which origin; anything else is refused before it is sent. <code>yes: true</code> (or <code>--yes</code>) turns the questions off (all but a compare&#39;s <a href="compare.html#writes">writes</a>): use it only for branches only your team can push to. Only <code>ultraman/files/</code> goes out without a yes here too, and the action refuses to run next to the job&#39;s checkout token. The details are in <a href="ci.html">CI</a>.</p>
 <p><strong>Who it protects:</strong> CI and your team: a pull request that points a secret at a new host fails instead of sending it.</p>
 <h2 id="leaves-your-machine">What leaves your computer <a class="self" href="#leaves-your-machine" aria-label="What leaves your computer">#</a></h2>
 <p>Your requests, to the hosts they name, under the rules above. Besides those:</p>
@@ -203,9 +211,9 @@
 <li><strong>A trusted folder is trusted.</strong> Trusting lets its requests run and its git settings apply. Trust a folder only when you would also run its code.</li>
 <li><strong>Your computer is out of scope.</strong> A program running as you can read an unlocked vault from memory or record the password you type. With <strong>Remember on this machine</strong> on Windows or Linux, other apps you run can read the key: keep it off on shared or unmanaged computers.</li>
 <li><strong>A forgotten master password loses the secrets.</strong> By design, there is no recovery.</li>
-<li><strong>Only secrets are hidden.</strong> A token typed into a header or an environment value is plain text: it shows, it is saved in history, and it is synced if it&#39;s in a shared file. Values in <code>ultraman/local/</code> stay off git but aren&#39;t hidden. Make every credential a secret.</li>
+<li><strong>Only secrets are hidden.</strong> A token typed into a header or an environment value is plain text: it shows, it is saved in history, and it is synced if it&#39;s in a shared file. Values in <code>ultraman/local/</code> stay off git but aren&#39;t hidden. Make every credential a secret; opening a project <a href="environments.html#plain-text">offers to move the ones it finds</a>.</li>
 <li><strong>Redaction works by value.</strong> Ultraman recognizes a secret in the spellings it can predict (as is, URL-encoded, base64, echoed back); a server that transforms it some other way returns something Ultraman can&#39;t tell apart. Very short secrets are recognized in fewer ways: use long ones. And it hides values, not names: a secret a server sends back as the name of a header shows as it is.</li>
-<li><strong>CI runs what the workflow says.</strong> A pull request that changes the workflow file itself is outside what Ultraman can check, and <code>yes: true</code> or <code>--yes</code> turns the questions off. Keep your secrets away from pull requests from forks (<a href="ci.html">CI</a>).</li>
+<li><strong>CI runs what the workflow says.</strong> A pull request that changes the workflow file itself is outside what Ultraman can check, and <code>yes: true</code> or <code>--yes</code> turns the questions off (all but a compare&#39;s writes). Keep your secrets away from pull requests from forks (<a href="ci.html">CI</a>).</li>
 <li><strong>An agent with a shell</strong> can also run commands on its own: the approval cards cover only what goes through Ultraman.</li>
 <li><strong>The installers aren&#39;t signed by Microsoft or Apple</strong>, so your system warns the first time you open Ultraman. What is signed: updates (checked against a key built into the app) and the release checksums the install scripts verify before installing. The one-line install command runs a script fetched from Ultraman&#39;s site, so it trusts the site for that script.</li>
 <li><strong>No independent audit.</strong> Ultraman&#39;s security reviews are done by the people who build it, before each release; no outside party has audited it. If your policy needs one before you store credentials in a tool, that is the honest answer today. What the reviews found so far, in numbers: <a href="security-history.html">Security history</a>.</li>
@@ -213,6 +221,6 @@
 <nav class="pager"><a rel="prev" href="getting-started.html"><small>Previous</small><span>Getting started</span></a><a rel="next" href="requests.html"><small>Next</small><span>Requests</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

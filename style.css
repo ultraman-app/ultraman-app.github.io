@@ -216,10 +216,9 @@ pre code { font-size: inherit; }
 .dialog code { overflow-wrap: anywhere; }
 .asktitle { font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
 .askbody { color: var(--mut); font-size: 15px; margin: 0 0 16px; }
-.askbody code { color: var(--txt); }
 .choices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .choices li { background: var(--bg); border: 1px solid var(--line-ui); border-radius: var(--r-sm); padding: 10px 12px; font-size: 15px; font-weight: 600; }
-.choices li.first { outline: 2px solid var(--acc-ink); outline-offset: 1px; }
+.choices li.tick::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 10px; vertical-align: -2px; border: 1.5px solid var(--mut); border-radius: 4px; }
 .ask figcaption { font-size: 15px; color: var(--mut); margin-top: 12px; max-width: 62ch; }
 
 /* Three smaller things, each an informing card (the sheet's: --surf, a --line edge, a 700 title in the text font). */

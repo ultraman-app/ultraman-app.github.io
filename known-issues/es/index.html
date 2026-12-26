@@ -27,35 +27,10 @@
   <p><small>Última actualización: 2026-12-25</small></p>
 
   <h2 id="progress">Cómo vamos</h2>
-  <p>Comparamos 2258 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 83 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 4 de los 20 grupos de trabajo en que las dividimos. Quedan 239.</p>
+  <p>Comparamos 2267 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 101 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 5 de los 20 grupos de trabajo en que las dividimos. Quedan 221.</p>
   <p>Ninguno de estos arreglos está todavía en una versión publicada: llegan con la próxima. Abajo se describe solo una parte de lo que falta, y un problema de seguridad normalmente espera a que salga su arreglo para aparecer acá.</p>
 
   <h2 id="open">Abiertos</h2>
-  <h3 id="import-plain-credentials">Importar de Postman puede dejar un token o una contraseña escritos en el proyecto</h3>
-  <p>Al importar una colección, un token en la autorización de una request o una contraseña en su body puede quedar escrito tal cual en los archivos de <code>ultraman/requests/</code>, que Sync comparte con tu equipo, y el resumen no lo avisa.</p>
-  <p><strong>Mientras tanto:</strong> Después de importar, y antes de sincronizar, guardá cada token y cada contraseña como secreto. Después abrí su request en Ultraman, escribí <code>{{secrets.nombre}}</code> en lugar del valor y guardá. Si ya sincronizaste uno, cambialo donde te lo dieron.</p>
-  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
-
-  <h3 id="redirect-address-secret">Una ejecución puede mostrar un secreto en la dirección de una redirección que no siguió</h3>
-  <p>Cuando a una request con body le responden un 307 o 308 hacia otro sitio, Ultraman no lo sigue, pero guarda la dirección en la ejecución. Si el servidor puso ahí un secreto de la bóveda que esa ejecución no usaba, o un valor que tapa tu regla <code>hide:</code> sobre <code>location</code>, se puede leer en el resultado y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
-  <p><strong>Mientras tanto:</strong> Antes de compartir el archivo o el resultado de una ejecución, mirá sus headers <code>location</code>. Si ya compartiste uno que muestra un secreto, cambiá ese secreto.</p>
-  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
-
-  <h3 id="hide-short-resume">“Ejecutar desde aquí” puede mostrar un valor corto que tapa una regla <code>hide:</code></h3>
-  <p>Después de una ejecución fallida, “Ejecutar desde aquí” usa las respuestas que ya tenía. Si un paso posterior extrae un campo que tapa tu regla <code>hide:</code> y su valor tiene menos de 8 caracteres (un PIN, un código de un solo uso), se puede leer en la ejecución y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
-  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero: ahí el valor queda tapado. Si compartiste una ejecución hecha con “Ejecutar desde aquí”, cambiá el valor si todavía sirve.</p>
-  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
-
-  <h3 id="hide-asks-secret">“Ejecutar desde aquí” puede pedir un secreto que no existe</h3>
-  <p>Si un paso anterior extrajo un campo que tapa una regla <code>hide:</code>, “Ejecutar desde aquí” pide un secreto con el nombre de la regla (<code>secrets.hide.token</code>) y no puede seguir.</p>
-  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero.</p>
-  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
-
-  <h3 id="subscribe-window">La ventana rechaza un pipeline con un paso <code>subscribe</code></h3>
-  <p>Al guardarlo, ejecutarlo o abrir su prueba de carga desde la ventana dice <code>unknown step type: subscribe</code>.</p>
-  <p><strong>Mientras tanto:</strong> Escribí el paso en el archivo YAML y ejecutalo con <code>ultraman run --local</code>.</p>
-  <p><small>En la app · Visto en 1.12.2 · Arreglo hecho, todavía no está en una versión publicada</small></p>
-
   <h3 id="run-one-pipeline"><code>ultraman run</code> acepta un solo nombre de pipeline</h3>
   <p><code>ultraman run a b</code> se rechaza (código de salida 2) y no se envía nada. Un paso de CI que pasa varios nombres en un mismo comando falla igual.</p>
   <p><strong>Mientras tanto:</strong> Correlas con <code>--all</code>, dales un tag en común y usá <code>--tag</code>, o usá un comando por pipeline.</p>
@@ -77,7 +52,55 @@
   <p><small>En el manual · Visto en 1.12.1</small></p>
 
   <h2 id="fixed">Arreglados</h2>
-  <p>Ninguno todavía.</p>
+  <h3 id="credentials-other-server">Un token o una clave escritos en el proyecto pueden llegar a otro servidor</h3>
+  <p>Pasa en tres casos: una request con una clave en un header propio es redirigida a otro sitio; un paso tiene la dirección completa de otro servidor y su pipeline tiene un token; o un paso dice <code>auth: none</code> y su pipeline tiene la clave en un header. Un secreto pide permiso para cada servidor antes de salir, salvo en un caso: escrito en el header <code>user-agent</code>, <code>accept</code>, <code>accept-language</code> o <code>content-type</code>, una redirección puede llevarlo a otro sitio sin preguntar.</p>
+  <p><strong>Mientras tanto:</strong> Guardá el token o la clave como secreto y escribí <code>{{secrets.nombre}}</code> en su lugar: así Ultraman pregunta antes de mandarlo a un servidor nuevo. No pongas un secreto en esos cuatro headers. Si uno pudo haber llegado a un servidor que no es tuyo, cambialo donde te lo dieron.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="file-other-server">Un archivo que permitiste para un servidor puede ir a otro</h3>
+  <p>Cuando una request envía un archivo de fuera de <code>ultraman/files</code>, Ultraman pregunta y nombra un servidor. Tu sí vale para el archivo, no para ese servidor: otro paso de la misma ejecución puede enviarlo a otro lado, por ejemplo a una dirección que llega en una respuesta.</p>
+  <p><strong>Mientras tanto:</strong> Antes de permitir un archivo en una pipeline que hizo otra persona, revisá la dirección de cada paso que lo envía.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="switched-off-header">Un header apagado en una pipeline se envía igual</h3>
+  <p>Cuando apagás un header de toda la pipeline, su valor sigue saliendo en cada request, bajo su nombre con <code>~</code> adelante.</p>
+  <p><strong>Mientras tanto:</strong> Borrá el header en lugar de apagarlo. Los headers apagados en una sola request no se envían.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="logs-client-certificate">Leer logs puede presentar tu certificado de cliente sin preguntar</h3>
+  <p>Si tenés un certificado de cliente configurado para un servidor y un entorno lee sus logs de ese mismo servidor, Ultraman presenta el certificado ahí sin hacer la pregunta que sí hace en una request.</p>
+  <p><strong>Mientras tanto:</strong> Antes de leer logs en un proyecto que hizo otra persona, revisá la dirección del servidor de logs en el entorno. En Ajustes → Red, dejá cada certificado solo para los servidores que lo necesitan.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="token-in-code">El código copiado de una request puede llevar el token de tu sesión</h3>
+  <p>Cuando un login deja un token en una variable y otra request la usa, la pestaña Código y su botón Copiar escriben el token mismo, en todos los lenguajes. Los secretos de la bóveda sí salen como una variable para completar.</p>
+  <p><strong>Mientras tanto:</strong> Antes de compartir código copiado, buscá el token y sacalo. Si ya compartiste uno, cerrá esa sesión o esperá a que el token venza.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="import-plain-credentials">Importar de Postman puede dejar un token o una contraseña escritos en el proyecto</h3>
+  <p>Al importar una colección, un token en la autorización de una request o una contraseña en su body puede quedar escrito tal cual en los archivos de <code>ultraman/requests/</code>, que Sync comparte con tu equipo, y el resumen no lo avisa.</p>
+  <p><strong>Mientras tanto:</strong> Después de importar, y antes de sincronizar, guardá cada token y cada contraseña como secreto. Después abrí su request en Ultraman, escribí <code>{{secrets.nombre}}</code> en lugar del valor y guardá. Si ya sincronizaste uno, cambialo donde te lo dieron.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="redirect-address-secret">Una ejecución puede mostrar un secreto en la dirección de una redirección que no siguió</h3>
+  <p>Cuando a una request con body le responden un 307 o 308 hacia otro sitio, Ultraman no lo sigue, pero guarda la dirección en la ejecución. Si el servidor puso ahí un secreto de la bóveda que esa ejecución no usaba, o un valor que tapa tu regla <code>hide:</code> sobre <code>location</code>, se puede leer en el resultado y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
+  <p><strong>Mientras tanto:</strong> Antes de compartir el archivo o el resultado de una ejecución, mirá sus headers <code>location</code>. Si ya compartiste uno que muestra un secreto, cambiá ese secreto.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="hide-short-resume">“Ejecutar desde aquí” puede mostrar un valor corto que tapa una regla <code>hide:</code></h3>
+  <p>Después de una ejecución fallida, “Ejecutar desde aquí” usa las respuestas que ya tenía. Si un paso posterior extrae un campo que tapa tu regla <code>hide:</code> y su valor tiene menos de 8 caracteres (un PIN, un código de un solo uso), se puede leer en la ejecución y en su archivo en <code>ultraman/runs/</code>. Sincronizar nunca envía esa carpeta.</p>
+  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero: ahí el valor queda tapado. Si compartiste una ejecución hecha con “Ejecutar desde aquí”, cambiá el valor si todavía sirve.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="hide-asks-secret">“Ejecutar desde aquí” puede pedir un secreto que no existe</h3>
+  <p>Si un paso anterior extrajo un campo que tapa una regla <code>hide:</code>, “Ejecutar desde aquí” pide un secreto con el nombre de la regla (<code>secrets.hide.token</code>) y no puede seguir.</p>
+  <p><strong>Mientras tanto:</strong> Ejecutá el pipeline entero.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
+
+  <h3 id="subscribe-window">La ventana rechaza un pipeline con un paso <code>subscribe</code></h3>
+  <p>Al guardarlo, ejecutarlo o abrir su prueba de carga desde la ventana dice <code>unknown step type: subscribe</code>.</p>
+  <p><strong>Mientras tanto:</strong> Escribí el paso en el archivo YAML y ejecutalo con <code>ultraman run --local</code>.</p>
+  <p><small>En la app · Visto en 1.12.2 · Arreglado en 1.13.0</small></p>
 </main>
 </body>
 </html>

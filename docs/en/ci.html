@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/ci.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -136,7 +136,7 @@
     load: checkout-peak
     env: staging
     allow: api_key=https://staging.example.com</code></pre>
-<p>The test&#39;s thresholds decide the exit code: it passes when they all held and the verdict is holds, queues or limited. See <a href="load.html">Load</a> for what they mean. Two points for a build machine:</p>
+<p>The test&#39;s thresholds decide the exit code: it passes when they all held, the verdict is holds, queues or limited, and the before and after blocks passed. See <a href="load.html">Load</a> for what they mean. Two points for a build machine:</p>
 <ul>
 <li>Load only an API of your own, and size the test for the runner: a shared runner is a small computer, and a verdict of limited says the numbers describe the runner, not the server.</li>
 <li><code>--baseline last</code> compares with the last report saved in <code>ultraman/loads/</code>, and a fresh runner has none, so it prints nothing. Keep the report you want to compare with (as an artifact or in a cache), restore it before the run and pass its path: <code>--baseline previous/load.json</code>. <code>--output load.json</code> writes the report to keep.</li>
@@ -145,7 +145,7 @@
 <p>A job after a deploy can check that the new environment answers like the old one, or like its type:</p>
 <pre tabindex="0"><code>ultraman run --tag smoke --compare dev,stg --junit reports/compare.xml
 ultraman run --tag smoke --env stg --compare schema --junit reports/types.xml</code></pre>
-<p>Exit 1 means a difference (or a failed run), and 2 that nothing could be compared, so neither passes quietly. A runner has no terminal to ask about a compared step that writes: name the environments with <code>--allow-write dev,stg</code>, or compare only steps that read. <code>--yes</code> doesn&#39;t cover it. The JUnit file lists the paths that differ, not the values there. See <a href="compare.html">Compare</a>.</p>
+<p>Exit 1 means a difference (or a failed run), and 2 that nothing was sent or a step couldn&#39;t be compared, so neither passes quietly. A runner has no terminal to ask about a step that writes, so one stops the compare (exit 2) before anything is sent: name the environments with <code>--allow-write dev,stg</code>, or compare pipelines that only read. A login that is a POST counts. <code>--yes</code> doesn&#39;t cover it. The JUnit file lists the paths that differ, not the values there. See <a href="compare.html">Compare</a>.</p>
 <h3 id="compare-recipe">After every deploy to staging <a class="self" href="#compare-recipe" aria-label="After every deploy to staging">#</a></h3>
 <p>A workflow that runs when a deploy to staging succeeds, compares staging with production and leaves the result on the deployed commit: which paths differ, with counts and status codes, never the bodies&#39; values. It also runs by hand.</p>
 <pre tabindex="0"><code>name: Compare staging with production
@@ -199,8 +199,8 @@ jobs:
 <p>What each part does:</p>
 <ul>
 <li><strong>When:</strong> <code>deployment_status</code> with a success and the <code>staging</code> environment (use your deploy&#39;s environment name), or <code>workflow_dispatch</code>. Never use <code>pull_request_target</code> for this: it runs a pull request&#39;s code with your secrets. Use <code>deployment_status</code> only when the branches that deploy to staging are ones only your team can push to: the deployed commit&#39;s own workflow file runs, with your secrets, and its <code>allow</code> lines with it.</li>
-<li><strong>What is compared:</strong> <code>--tag smoke</code> picks the pipelines tagged <code>smoke</code> that have a <code>compare:</code> block, and <code>stg,prod</code> must be two files in <code>ultraman/envs/</code>. Compare a tag of steps that only read: a compared step that writes needs <code>--allow-write stg,prod</code> by name, and a smoke tag shouldn&#39;t change production&#39;s data.</li>
-<li><strong>The exit code:</strong> the action exits like the command. 1 (a difference, or a side&#39;s run failed) and 2 (nothing could be compared) both fail the job, so a quiet pass is never an empty comparison. The last step runs either way (<code>if: always()</code>).</li>
+<li><strong>What is compared:</strong> <code>--tag smoke</code> picks the pipelines tagged <code>smoke</code> that have a <code>compare:</code> block, and <code>stg,prod</code> must be two files in <code>ultraman/envs/</code>. Compare a tag of pipelines that only read: any step that writes needs <code>--allow-write stg,prod</code> by name, and a smoke tag shouldn&#39;t change production&#39;s data.</li>
+<li><strong>The exit code:</strong> the action exits like the command. 1 (a difference, or a side&#39;s run failed) and 2 (nothing was sent, or a step couldn&#39;t be compared) both fail the job, so a quiet pass is never an empty comparison. The last step runs either way (<code>if: always()</code>).</li>
 <li><strong>The permissions:</strong> <code>statuses: write</code> lets the job set a commit status, which shows on the deployed commit and its pull request; <code>contents: read</code> is the checkout. Only the secrets the pipelines use are mapped onto <code>ULTRAMAN_SECRET_&lt;NAME&gt;</code>, and <code>allow</code> names where each may go.</li>
 <li><strong>What it says:</strong> the text is built from the JUnit file&#39;s failure lines (the count and up to 20 JSONPaths, see <a href="compare.html#junit">Compare</a>), cut to the 140 characters a status takes (<code>cut -c</code> counts bytes, so a multibyte character at the end can be split). If the report is missing because the action failed early, it says so. It never reads the run&#39;s log, <code>--verbose</code> output or a response.</li>
 </ul>
@@ -280,6 +280,6 @@ ultraman:
 <nav class="pager"><a rel="prev" href="cli.html"><small>Previous</small><span>The terminal</span></a><a rel="next" href="team.html"><small>Next</small><span>Working as a team</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

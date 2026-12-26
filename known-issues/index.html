@@ -27,35 +27,10 @@
   <p><small>Last updated: 2026-12-25</small></p>
 
   <h2 id="progress">Where we are</h2>
-  <p>We checked 2258 things our documentation says against the running app, and 322 did not hold. 83 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 4 of the 20 groups of work we split them into. 239 are left.</p>
+  <p>We checked 2267 things our documentation says against the running app, and 322 did not hold. 101 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 5 of the 20 groups of work we split them into. 221 are left.</p>
   <p>None of these fixes is in a published version yet: they come with the next one. Only some of what is left is described below, and a security problem usually waits here until its fix is out.</p>
 
   <h2 id="open">Open</h2>
-  <h3 id="import-plain-credentials">Importing from Postman can leave a token or a password written in the project</h3>
-  <p>When you import a collection, a token in a request’s authorization or a password in its body can stay written as it is in the files of <code>ultraman/requests/</code>, which Sync shares with your team, and the summary doesn’t say so.</p>
-  <p><strong>Until then:</strong> After importing, and before you sync, save each token and password as a secret. Then open its request in Ultraman, write <code>{{secrets.name}}</code> in place of the value and save. If you already synced one, change it where it was issued.</p>
-  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
-
-  <h3 id="redirect-address-secret">A run can show a secret in the address of a redirect it didn’t follow</h3>
-  <p>When a request with a body is answered with a 307 or 308 to another site, Ultraman doesn’t follow it, but keeps the address in the run. If the server put in it a vault secret that run didn’t use, or a value your <code>hide:</code> rule on <code>location</code> covers, it can be read in the run’s result and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
-  <p><strong>Until then:</strong> Before you share a run’s file or its result, look at its <code>location</code> headers. If you already shared one that shows a secret, change that secret.</p>
-  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
-
-  <h3 id="hide-short-resume">“Run from here” can show a short value that a <code>hide:</code> rule covers</h3>
-  <p>After a failed run, “Run from here” uses the answers it already had. If a step after that point extracts a field your <code>hide:</code> rule covers and its value has fewer than 8 characters (a PIN, a one-time code), it can be read in the run and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
-  <p><strong>Until then:</strong> Run the whole pipeline instead: there the value stays hidden. If you shared a run made with “Run from here”, change the value if it is still valid.</p>
-  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
-
-  <h3 id="hide-asks-secret">“Run from here” can ask for a secret that doesn’t exist</h3>
-  <p>If an earlier step extracted a field that a <code>hide:</code> rule covers, “Run from here” asks for a secret named after the rule (<code>secrets.hide.token</code>) and can’t go on.</p>
-  <p><strong>Until then:</strong> Run the whole pipeline.</p>
-  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
-
-  <h3 id="subscribe-window">The window refuses a pipeline with a <code>subscribe</code> step</h3>
-  <p>Saving it, running it or opening its load test from the window says <code>unknown step type: subscribe</code>.</p>
-  <p><strong>Until then:</strong> Write the step in the YAML file and run it with <code>ultraman run --local</code>.</p>
-  <p><small>In the app · Seen in 1.12.2 · Fix done, not in a published version yet</small></p>
-
   <h3 id="run-one-pipeline"><code>ultraman run</code> takes one pipeline name</h3>
   <p><code>ultraman run a b</code> is refused (exit code 2) and nothing is sent. A CI step that passes several names in one command fails the same way.</p>
   <p><strong>Until then:</strong> Run them with <code>--all</code>, give them a shared tag and use <code>--tag</code>, or use one command per pipeline.</p>
@@ -77,7 +52,55 @@
   <p><small>In the manual · Seen in 1.12.1</small></p>
 
   <h2 id="fixed">Fixed</h2>
-  <p>None yet.</p>
+  <h3 id="credentials-other-server">A token or a key written in the project can reach another server</h3>
+  <p>It happens in three cases: a request with a key in a header of your own is redirected to another site; a step has the whole address of another server and its pipeline has a token; or a step says <code>auth: none</code> and its pipeline has the key in a header. A secret asks for each server before it goes, except in one case: written in the <code>user-agent</code>, <code>accept</code>, <code>accept-language</code> or <code>content-type</code> header, a redirect can take it to another site without asking.</p>
+  <p><strong>Until then:</strong> Save the token or the key as a secret and write <code>{{secrets.name}}</code> in its place: Ultraman then asks before it goes to a new server. Don’t put a secret in those four headers. If one may have reached a server that isn’t yours, change it where it was issued.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="file-other-server">A file you allowed for one server can go to another</h3>
+  <p>When a request sends a file from outside <code>ultraman/files</code>, Ultraman asks and names a server. Your yes covers the file, not that server: another step of the same run can send it elsewhere, for example to an address that comes in an answer.</p>
+  <p><strong>Until then:</strong> Before you allow a file in a pipeline someone else made, check the address of every step that sends it.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="switched-off-header">A header switched off in a pipeline is still sent</h3>
+  <p>When you switch off a header for the whole pipeline, its value still goes in every request, under its name with <code>~</code> in front.</p>
+  <p><strong>Until then:</strong> Delete the header instead of switching it off. Headers switched off in a single request are not sent.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="logs-client-certificate">Reading logs can present your client certificate without asking</h3>
+  <p>If you have a client certificate set up for a server and an environment reads its logs from that same server, Ultraman presents the certificate there without the question a request asks.</p>
+  <p><strong>Until then:</strong> Before you read logs in a project someone else made, check the log server’s address in the environment. In Settings → Network, keep each certificate only for the servers it is for.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="token-in-code">Code copied from a request can hold the token of your session</h3>
+  <p>When a login leaves a token in a variable and another request uses it, the Code tab and its Copy button write the token itself, in every language. Vault secrets are written as a variable to fill in.</p>
+  <p><strong>Until then:</strong> Before you share copied code, look for the token and take it out. If you already shared one, sign out of that session or wait until the token expires.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="import-plain-credentials">Importing from Postman can leave a token or a password written in the project</h3>
+  <p>When you import a collection, a token in a request’s authorization or a password in its body can stay written as it is in the files of <code>ultraman/requests/</code>, which Sync shares with your team, and the summary doesn’t say so.</p>
+  <p><strong>Until then:</strong> After importing, and before you sync, save each token and password as a secret. Then open its request in Ultraman, write <code>{{secrets.name}}</code> in place of the value and save. If you already synced one, change it where it was issued.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="redirect-address-secret">A run can show a secret in the address of a redirect it didn’t follow</h3>
+  <p>When a request with a body is answered with a 307 or 308 to another site, Ultraman doesn’t follow it, but keeps the address in the run. If the server put in it a vault secret that run didn’t use, or a value your <code>hide:</code> rule on <code>location</code> covers, it can be read in the run’s result and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
+  <p><strong>Until then:</strong> Before you share a run’s file or its result, look at its <code>location</code> headers. If you already shared one that shows a secret, change that secret.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="hide-short-resume">“Run from here” can show a short value that a <code>hide:</code> rule covers</h3>
+  <p>After a failed run, “Run from here” uses the answers it already had. If a step after that point extracts a field your <code>hide:</code> rule covers and its value has fewer than 8 characters (a PIN, a one-time code), it can be read in the run and in its file in <code>ultraman/runs/</code>. Sync never sends that folder.</p>
+  <p><strong>Until then:</strong> Run the whole pipeline instead: there the value stays hidden. If you shared a run made with “Run from here”, change the value if it is still valid.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="hide-asks-secret">“Run from here” can ask for a secret that doesn’t exist</h3>
+  <p>If an earlier step extracted a field that a <code>hide:</code> rule covers, “Run from here” asks for a secret named after the rule (<code>secrets.hide.token</code>) and can’t go on.</p>
+  <p><strong>Until then:</strong> Run the whole pipeline.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
+
+  <h3 id="subscribe-window">The window refuses a pipeline with a <code>subscribe</code> step</h3>
+  <p>Saving it, running it or opening its load test from the window says <code>unknown step type: subscribe</code>.</p>
+  <p><strong>Until then:</strong> Write the step in the YAML file and run it with <code>ultraman run --local</code>.</p>
+  <p><small>In the app · Seen in 1.12.2 · Fixed in 1.13.0</small></p>
 </main>
 </body>
 </html>

@@ -30,7 +30,7 @@
   "description": "API tests your agent can run, with secrets it never sees. A desktop app for testing APIs: requests, pipelines and load tests are files in your git repo that you, your CI and your AI agent run.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Windows, macOS, Linux",
-  "softwareVersion": "1.12.2",
+  "softwareVersion": "1.13.0",
   "downloadUrl": "https://github.com/ultraman-app/ultraman-app.github.io/releases/latest"
 }
 </script>
@@ -213,12 +213,12 @@
     </div>
     <figure class="ask">
       <div class="dialog">
-        <p class="asktitle">Send the secret <code>api_key</code> to <code>https://staging.example.com</code>?</p>
-        <p class="askbody">This sends your secret <code>api_key</code> to <code>https://staging.example.com</code>, where Ultraman hasn't sent it from this project before. If someone else wrote this request, check that the host is yours.</p>
+        <p class="asktitle">This needs 1 permission</p>
+        <p class="askbody">Nothing is sent until every one is ticked.</p>
         <ul class="choices">
-          <li class="first">Use another value, just this once</li>
-          <li>Send it, just this once</li>
-          <li>Allow <code>https://staging.example.com</code> for this secret</li>
+          <li class="tick">Send your secret <code>api_key</code> to <code>staging.example.com</code></li>
+          <li>Use another value, just this once</li>
+          <li class="tick">Remember what's ticked in this project</li>
         </ul>
       </div>
       <figcaption>What the window asks the first time a secret would go to a host it hasn't gone to from this project.</figcaption>

@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/load.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Saltar al contenido</a>
@@ -101,7 +101,7 @@
 <p>En <strong>Más</strong>:</p>
 <ul>
 <li><strong>Bloque de preparación</strong>: se ejecuta una vez por usuario antes de su primera iteración (para iniciar sesión una vez por usuario).</li>
-<li><strong>Antes y después</strong>: un bloque que se ejecuta una vez por prueba (para cargar datos o limpiar).</li>
+<li><strong>Antes y después</strong>: un bloque que se ejecuta una vez por prueba (para cargar datos o limpiar). Un paso que falla en uno hace fallar la ejecución: si falla el antes, la prueba se detiene antes de que empiece ningún usuario; si falla el después (por ejemplo, un check sobre un conteo que solo el servidor lleva), falla sea cual sea el veredicto, que lo dice primero, y el JUnit tiene un caso fallido para él. En el archivo, el <code>with</code> de un bloque puede pasar lo que exportó el antes: <code>after: { block: verify, with: { id: &quot;{{secret_id}}&quot; } }</code>. Un nombre que nada da (ni un input, ni algo de los <code>exports:</code> del antes, ni una columna del archivo de datos de un setup) se rechaza antes de que empiece la carga, así un error de tipeo nunca espera al final de una carga larga. Si falla el después, el veredicto dice <strong>Falló el after</strong>, en el color de falla, aquí, en Cargas anteriores y en el informe exportado.</li>
 <li><strong>Cookies</strong>: cada usuario tiene su propio almacén de cookies.</li>
 <li><strong>Archivo de datos</strong>: un CSV o JSON dentro del proyecto; cada fila tiene los valores de un usuario (o de una iteración).</li>
 <li><strong>Pausa, máximo</strong> y <strong>ritmo</strong>: una pausa aleatoria entre la <strong>pausa entre iteraciones</strong> (junto a los usuarios) y este máximo, y un tiempo mínimo por iteración.</li>
@@ -129,7 +129,8 @@
 <h2 id="report">El reporte <a class="self" href="#report" aria-label="El reporte">#</a></h2>
 <p>Al final verás un veredicto en palabras (aguantó, se encoló, se rompió…), las latencias (p50, p95, p99, máx.), el throughput, los errores por paso con una request fallida guardada para cada uno, en qué se fue el tiempo y el APDEX, si la prueba lo pide.</p>
 <ul>
-<li>Los <strong>Umbrales</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) aprueban o hacen fallar la ejecución; los niveles <code>warn</code> solo avisan.</li>
+<li>Los <strong>Umbrales</strong> (<code>p95: 500ms</code>, <code>errors: 1%</code>) aprueban o hacen fallar la ejecución; los niveles <code>warn</code> solo avisan. Si uno falla, el veredicto dice <strong>Falló un umbral</strong> en el color de falla (Rechaza y Rota conservan su palabra, y Falló el after va primero); un <code>warn</code> deja el veredicto como está.</li>
+<li><strong>Respuestas por status</strong>: en el archivo, <code>codes</code> en una request limita cuántas de sus respuestas tuvieron una clase de status o un código exacto: <code>steps: { reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0, &quot;410&quot;: { min: 90 } } } }</code> (un número solo es el máximo permitido). Las filas del editor no los muestran y guardar los conserva.</li>
 <li><strong>Comparar con</strong> enfrenta un reporte con uno anterior; <strong>Cargas anteriores</strong> muestra las últimas ejecuciones de la prueba como tres líneas (p95, requests/s, errores).</li>
 <li><strong>Exportar</strong> (en el encabezado del reporte) genera una página HTML autocontenida o archivos CSV.</li>
 </ul>
@@ -170,13 +171,13 @@
 <ul>
 <li><strong>Quien sea dueño de la API:</strong> el destino se muestra antes de que empiece la prueba, con un recordatorio de probar solo una API propia.</li>
 <li><strong>Tú:</strong> los frenos mantienen o detienen usuarios cuando tu computadora está sobrecargada o le queda poca memoria, en lugar de dejar que se cuelgue.</li>
-<li><strong>Tu equipo:</strong> una prueba de carga nunca guarda un secreto; sus <code>inputs</code> no pueden llevar valores <code>secrets.</code> ni <code>env.</code>. Los reportes de <code>ultraman/loads/</code> se quedan en tu máquina. Consulta <a href="security.html#stored">dónde se guarda cada cosa</a>.</li>
+<li><strong>Tu equipo:</strong> una prueba de carga no puede leer un secreto (sus <code>inputs</code> no pueden llevar valores <code>secrets.</code> ni <code>env.</code>), y una que tenga el valor de uno de los secretos de tu bóveda no se guarda. Otra contraseña escrita en ella se guarda, con un aviso de que Sync la comparte. Con la bóveda bloqueada, una prueba con descripción, o cuyos valores de <code>inputs</code> o <code>with</code> tengan un texto o un número de cuatro caracteres o más, te pide desbloquear antes de guardarse; ahí no se revisan su nombre ni los nombres de sus campos. Los reportes de <code>ultraman/loads/</code> se quedan en tu máquina. Consulta <a href="security.html#stored">dónde se guarda cada cosa</a>.</li>
 <li><strong>Quien sea dueño del servidor:</strong> una carga MCP es una carga como cualquier otra: el destino se muestra antes de empezar, y un usuario nunca mantiene más de 8 sesiones de servidores a la vez.</li>
 <li><strong>Quien guarda los logs:</strong> el reporte de una carga lee la fuente de logs del entorno una vez, con los mismos permisos que la pestaña Logs (el host, la credencial, la consulta). Las líneas quedan en memoria: nunca se escriben en el reporte, en el historial ni en un archivo. Se ocultan tus secretos y los valores que la propia carga obtuvo (los tokens de inicio de sesión de sus usuarios) mientras Ultraman aún los tiene; un reporte abierto más tarde, o de una carga corrida en la terminal, se oculta solo con los secretos de la bóveda, y lo dice.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="pipelines.html"><small>Anterior</small><span>Pipelines</span></a><a rel="next" href="environments.html"><small>Siguiente</small><span>Entornos y secretos</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas las versiones</a></footer>
 </body>
 </html>

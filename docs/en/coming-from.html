@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/coming-from.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -106,7 +106,7 @@
 <tr><td>setUp / tearDown Thread Group</td><td><code>before</code> / <code>after</code> (once per test)</td></tr>
 <tr><td>HTTP Request sampler</td><td>a request step</td></tr>
 <tr><td>Regular Expression / JSON Extractor</td><td>an extract (<code>regex:</code> or <code>path:</code>)</td></tr>
-<tr><td>Response Assertion</td><td>an assert</td></tr>
+<tr><td>Response Assertion</td><td>an assert, when one can mean the same; otherwise by hand</td></tr>
 <tr><td>CSV Data Set Config</td><td>a data file</td></tr>
 <tr><td>HTTP Cookie Manager</td><td>cookies per user (on by default)</td></tr>
 <tr><td>Constant Timer, Uniform Random Timer</td><td>think time</td></tr>
@@ -161,12 +161,12 @@
 <h2 id="safety">What keeps you safe <a class="self" href="#safety" aria-label="What keeps you safe">#</a></h2>
 <ul>
 <li><strong>You:</strong> nothing is converted into code that runs: scripts from Postman, JMeter or Artillery are listed as &quot;needs a hand&quot; and never executed (<a href="importing.html#safety">importing</a>).</li>
-<li><strong>You:</strong> imported secret values never land in a file; they go to the vault or are left for you to set (<a href="security.html#vault">the vault</a>).</li>
+<li><strong>You:</strong> the passwords and tokens an import finds never land in the request, collection, environment or pipeline files it writes; they go to the vault or are left for you to set. The one copy that stays as it came is an OpenAPI document kept in <code>files/</code>, examples included (<a href="importing.html#credentials">what an import finds, and what it doesn&#39;t</a>, <a href="security.html#vault">the vault</a>).</li>
 <li><strong>Your team:</strong> what you bring in becomes YAML in git, so reviewers see it as a diff.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="agents.html"><small>Previous</small><span>Agents (MCP)</span></a><a rel="next" href="faq.html"><small>Next</small><span>Questions</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>

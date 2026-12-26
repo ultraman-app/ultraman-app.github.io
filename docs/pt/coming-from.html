@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://ultraman-app.github.io/docs/en/coming-from.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Ir para o conteúdo</a>
@@ -106,7 +106,7 @@
 <tr><td>setUp / tearDown Thread Group</td><td><code>before</code> / <code>after</code> (uma vez por teste)</td></tr>
 <tr><td>HTTP Request sampler</td><td>um passo de request</td></tr>
 <tr><td>Regular Expression / JSON Extractor</td><td>um extract (<code>regex:</code> ou <code>path:</code>)</td></tr>
-<tr><td>Response Assertion</td><td>um assert</td></tr>
+<tr><td>Response Assertion</td><td>um assert, quando pode significar o mesmo; senão, à mão</td></tr>
 <tr><td>CSV Data Set Config</td><td>um arquivo de dados</td></tr>
 <tr><td>HTTP Cookie Manager</td><td>cookies por usuário (ativado por padrão)</td></tr>
 <tr><td>Constant Timer, Uniform Random Timer</td><td>pausa</td></tr>
@@ -161,12 +161,12 @@
 <h2 id="safety">O que mantém você seguro <a class="self" href="#safety" aria-label="O que mantém você seguro">#</a></h2>
 <ul>
 <li><strong>Você:</strong> nada vira código executável: scripts do Postman, do JMeter ou do Artillery aparecem listados em &quot;Precisa de ajuste manual&quot; e nunca são executados (<a href="importing.html#safety">importar</a>).</li>
-<li><strong>Você:</strong> valores secretos importados nunca vão parar num arquivo; vão para o cofre ou ficam para você definir (<a href="security.html#vault">o cofre</a>).</li>
+<li><strong>Você:</strong> as senhas e os tokens que uma importação encontra nunca vão parar nos arquivos de requests, coleções, ambientes ou pipelines que ela grava; vão para o cofre ou ficam para você definir. A única cópia que fica como chegou é um documento OpenAPI guardado em <code>files/</code>, com os exemplos (<a href="importing.html#credentials">o que uma importação encontra e o que não</a>, <a href="security.html#vault">o cofre</a>).</li>
 <li><strong>Sua equipe:</strong> o que você traz vira YAML no git, então quem revisa vê tudo como um diff.</li>
 </ul>
 <nav class="pager"><a rel="prev" href="agents.html"><small>Anterior</small><span>Agentes (MCP)</span></a><a rel="next" href="faq.html"><small>Seguinte</small><span>Perguntas</span></a></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">Todas as versões</a></footer>
 </body>
 </html>

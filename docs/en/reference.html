@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://ultraman-app.github.io/docs/en/reference.html">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../docs.css?v=1.12.2">
+<link rel="stylesheet" href="../../docs.css?v=1.13.0">
 </head>
 <body>
 <a class="skip" href="#docs-main">Skip to content</a>
@@ -81,7 +81,7 @@
 <pre tabindex="0"><code>name: create order                # the id comes from the name (slug)
 description: log in and create an order
 tags: [orders]
-host: &quot;{{env.api}}&quot;               # every request&#39;s path goes after it
+host: &quot;{{env.api}}&quot;               # every request&#39;s path goes after it, unless the path is a whole address
 auth: { bearer: &quot;{{token}}&quot; }     # or { basic: { user, password } }, { apiKey: { name, value, in: header|query } }; per step `auth: none`
 headers: { x-tenant: acme }       # sent by every request (a step&#39;s own header wins)
 inputs: [user]                    # values the run asks for (a block&#39;s are filled with `use … with`)
@@ -275,11 +275,11 @@ finally: [ ... ]                  # steps that run after `steps` whatever happen
 <li>What it reads is a value of the response: it is redacted like any other, and it counts as the secret&#39;s when a secret is echoed as it is or written with escapes, up to six levels deep (JSON text inside JSON text). A check that reads a value holding the echo is refused, and so is an <code>exists</code> or <code>notExists</code> through <code>.@json</code> on a response that echoes one.</li>
 </ul>
 <h3 id="checks-assert">Checks (<code>assert</code>) <a class="self" href="#checks-assert" aria-label="Checks (assert)">#</a></h3>
-<p>Every assert has <code>of: $step</code>. Besides that it reads a <code>path</code> of the JSON body, a response <code>header</code>, or neither (the whole body); the &quot;reads&quot; column says what each check allows. The expected value goes in the key of the &quot;compares with&quot; column, and only that one: <code>equals:</code> for <code>status</code> and <code>equals</code>, <code>value:</code> for the rest. The other key is an error.</p>
+<p>Every assert has <code>of: $step</code>. Besides that it reads a <code>path</code> of the JSON body, a response <code>header</code>, or neither (the whole body); the &quot;reads&quot; column says what each check allows. The expected value goes in the key of the &quot;compares with&quot; column, and only that one: <code>equals:</code> for <code>status</code> and <code>equals</code>, <code>value:</code> for the rest. The other key is an error. A <code>status</code> may take <code>in:</code> instead of <code>equals:</code>, a list of 1 to 50 codes from 100 to 599 any of which passes (<code>in: [200, 410]</code>; its summary reads <code>status of $x is 200 or 410</code>); <code>in</code> with <code>equals</code>, or on another check, is an error.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead><tr><th scope="col">check</th><th scope="col">compares with</th><th scope="col">reads</th><th scope="col">passes when</th></tr></thead>
 <tbody>
-<tr><td><code>status</code></td><td><code>equals:</code></td><td>nothing (a <code>path</code> is accepted and ignored; a <code>header</code> is an error)</td><td>the HTTP status is it</td></tr>
+<tr><td><code>status</code></td><td><code>equals:</code> or <code>in:</code></td><td>nothing (a <code>path</code> is accepted and ignored; a <code>header</code> is an error)</td><td>the HTTP status is it (or any of the <code>in</code> list)</td></tr>
 <tr><td><code>equals</code></td><td><code>equals:</code></td><td>a path or a header, or the whole body</td><td>the value is the one given</td></tr>
 <tr><td><code>notEquals</code></td><td><code>value:</code></td><td>a path or a header, or the whole body</td><td>the value isn&#39;t the one given</td></tr>
 <tr><td><code>contains</code></td><td><code>value:</code></td><td>a path or a header, or the whole body</td><td>the value is it or contains it; without either, the body&#39;s text contains it</td></tr>
@@ -360,6 +360,7 @@ checks:
 <pre tabindex="0"><code>name: checkout peak
 description: optional             # text
 before: { block: seed, with: { n: 10 } }    # once per test (after: the same, at the end)
+after: { block: verify, with: { id: &quot;{{secret_id}}&quot; } }   # {{name}} in with: an input, what before exported, a user&#39;s row
 scenarios:
   - pipeline: checkout            # the pipeline&#39;s name
     weight: 3                     # with shared top-level stages, users are split by weight
@@ -381,15 +382,16 @@ scenarios:
 thresholds:                       # the run fails (exit 1) past these
   p95: 500ms
   errors: 1%
-  steps: { login: { p95: 200ms } }
+  steps: { login: { p95: 200ms }, reveal: { codes: { 2xx: { equals: 1 }, 5xx: 0 } } }
   warn: { p95: 300ms }            # warnings, not failures
 apdex: { satisfied: 300ms, tolerating: 1200ms }   # or apdex: true</code></pre>
-<p>Limits: a test has at most 10 scenarios and 50 stages per scenario; <code>users</code> is 0 to 1000, <code>rate</code> 0 to 1000 iterations per second, <code>iterations</code> 1 to 1,000,000; no scenario lasts over 3600 s (1 h); and at no second may the planned users add up to over 1000. Stages are all <code>users</code> or all <code>rate</code> in a scenario, and a rate scenario takes no <code>iterations</code>. A stage needs <code>for</code> and one of <code>users</code> or <code>rate</code>. Secrets are never written in <code>inputs</code>.</p>
-<p>Exit codes of <code>ultraman run --load</code>: <strong>0</strong> every threshold held and the verdict is holds, queues or limited; <strong>1</strong> a threshold failed, the API rejected or broke, too few requests went out, or the run was stopped; <strong>2</strong> the test never started (a file that doesn&#39;t parse, a missing pipeline, input or secret).</p>
-<p>Thresholds: <code>p50</code>, <code>p95</code>, <code>p99</code>, <code>max</code>, <code>errors</code>, <code>failedIterations</code>, <code>minRps</code>, <code>apdex</code> (0 to 1), <code>maxWait</code>, <code>streamErrors</code> (a percentage of the connections tried: streams the server closed mid-run, failed handshakes and dropped messages), <code>steps</code> (per step name: <code>p50</code>, <code>p95</code>, <code>p99</code>, <code>max</code>, <code>errors</code>; a <code>receive</code> or a <code>websocket</code>/<code>sse</code> step by its name) and <code>warn</code> (the same, as warnings).</p>
+<p>Limits: a test has at most 10 scenarios and 50 stages per scenario; <code>users</code> is 0 to 1000, <code>rate</code> 0 to 1000 iterations per second, <code>iterations</code> 1 to 1,000,000; no scenario lasts over 3600 s (1 h); and at no second may the planned users add up to over 1000. Stages are all <code>users</code> or all <code>rate</code> in a scenario, and a rate scenario takes no <code>iterations</code>. A stage needs <code>for</code> and one of <code>users</code> or <code>rate</code>. Secrets are never written in <code>inputs</code> or in a block&#39;s <code>with</code>. A <code>{{name}}</code> in <code>with</code> (<code>before</code>, <code>after</code>, <code>setup</code>) is rendered when the block runs, from the inputs, what <code>before</code> exported (for <code>after</code> and <code>setup</code>, known from its block&#39;s <code>exports:</code>) and the user&#39;s row (<code>setup</code> with <code>each: user</code>). A name none of them gives is refused before the load starts, nothing sent (exit 2), so a typo in an <code>after</code>&#39;s <code>with</code> never waits for the load&#39;s end; a data file&#39;s columns not listed in <code>columns</code> are only known when it starts, and a name with no value then fails that block before it sends anything. A failed <code>after</code> fails the run, and its verdict&#39;s title is <code>After failed</code>.</p>
+<p>Exit codes of <code>ultraman run --load</code>: <strong>0</strong> every threshold held and the verdict is holds, queues or limited; <strong>1</strong> a threshold failed (a failed <code>fail</code>-level threshold also titles the verdict <code>Threshold failed</code>, unless it is rejects or broken or the after failed; a <code>warn</code> never does), a step of the <code>before</code> or <code>after</code> block failed (a failed <code>before</code> sends nothing else; a failed <code>after</code> is a JUnit failure <code>after: &lt;block&gt;</code> and opens the verdict), the API rejected or broke, too few requests went out, or the run was stopped; <strong>2</strong> the test never started (a file that doesn&#39;t parse, a missing pipeline, input or secret, a <code>{{name}}</code> in a block&#39;s <code>with</code> that nothing gives).</p>
+<p>A locked vault: a run, a compare or a load that needs no secret from it asks for no password. When the project names a secret the vault holds (or that can&#39;t be told), no body and no value the servers answered is saved: a run or a load prints <code>[hidden: vault locked, use --unlock]</code>, the saved files <code>[not kept: vault locked]</code>. <code>--unlock</code> (<code>ultraman run</code>, with <code>--compare</code>, <code>--load</code> or <code>--server</code> too) asks for the master password before anything is sent; when it has to ask and there is no terminal it is exit 2. The agent&#39;s tools that send, or that read or write what a server answered, are refused until the person unlocks the vault in the window; <code>get_result</code> still gives a call made before, already hidden.</p>
+<p>Thresholds: <code>p50</code>, <code>p95</code>, <code>p99</code>, <code>max</code>, <code>errors</code>, <code>failedIterations</code>, <code>minRps</code>, <code>apdex</code> (0 to 1), <code>maxWait</code>, <code>streamErrors</code> (a percentage of the connections tried: streams the server closed mid-run, failed handshakes and dropped messages), <code>steps</code> (per step name: <code>p50</code>, <code>p95</code>, <code>p99</code>, <code>max</code>, <code>errors</code>; a <code>receive</code> or a <code>websocket</code>/<code>sse</code> step by its name; and <code>codes</code>, a request&#39;s answers by status: keys <code>2xx</code> to <code>5xx</code> or an exact code from 100 to 599 (<code>&quot;410&quot;</code>), each a whole number, the most allowed, or one of <code>{ equals: n }</code>, <code>{ max: n }</code>, <code>{ min: n }</code>; a report without them skips it; an exact code counts on a request step only, a stream&#39;s handshake by its class) and <code>warn</code> (the same, as warnings).</p>
 <nav class="pager"><a rel="prev" href="security-history.html"><small>Previous</small><span>Security history</span></a><span></span></nav>
 </main>
 </div>
-<footer class="foot"><span>Ultraman 1.12.2</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
+<footer class="foot"><span>Ultraman 1.13.0</span> <a href="https://github.com/ultraman-app/ultraman-app.github.io/releases" rel="noopener">All versions</a></footer>
 </body>
 </html>
