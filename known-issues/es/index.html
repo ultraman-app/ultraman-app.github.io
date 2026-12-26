@@ -24,13 +24,18 @@
   <p><a href="../../">Volver a Ultraman</a></p>
   <p><a href="../" lang="en" hreflang="en">English</a> · <a href="../pt/" lang="pt" hreflang="pt">Português</a></p>
   <p>Lo que sabemos que está mal en la versión publicada, en la app o en su manual. Comparamos el manual con la app en marcha frase por frase.</p>
-  <p><small>Última actualización: 2026-12-25</small></p>
+  <p><small>Última actualización: 2026-12-26</small></p>
 
   <h2 id="progress">Cómo vamos</h2>
   <p>Comparamos 2267 cosas que dice nuestra documentación con la app en marcha, y 322 no se cumplían. 101 de esas ya se cumplen: arreglamos la app o, cuando la frase prometía algo equivocado, la frase. Son 5 de los 20 grupos de trabajo en que las dividimos. Quedan 221.</p>
-  <p>Ninguno de estos arreglos está todavía en una versión publicada: llegan con la próxima. Abajo se describe solo una parte de lo que falta, y un problema de seguridad normalmente espera a que salga su arreglo para aparecer acá.</p>
+  <p>Estos arreglos están en la versión 1.13.0. Abajo se describe solo una parte de lo que falta, y un problema de seguridad normalmente espera a que salga su arreglo para aparecer acá.</p>
 
   <h2 id="open">Abiertos</h2>
+  <h3 id="agent-guesses-secret">Con auto-aprobar activo, un agente puede descubrir un secreto corto</h3>
+  <p>A un agente nunca se le muestran tus secretos, pero puede probar valores, y algunas respuestas le dejan saber cuándo acertó. Con auto-aprobar activo puede probar muchos sin ninguna tarjeta, así que un código de cuatro dígitos o una contraseña fácil se pueden descubrir. Con auto-aprobar apagado ves cada llamada antes, pero su tarjeta no dice que el agente está probando valores. Un secreto largo y al azar no se puede descubrir así en la práctica.</p>
+  <p><strong>Mientras tanto:</strong> Si tu bóveda guarda un secreto corto o fácil, apagá auto-aprobar y aprobá solo pipelines que hayas leído. Si uno pudo haber sido descubierto, cambialo donde te lo dieron, por uno largo y al azar si se puede.</p>
+  <p><small>En la app · Visto en 1.13.0 · Arreglo hecho, todavía no está en una versión publicada</small></p>
+
   <h3 id="run-one-pipeline"><code>ultraman run</code> acepta un solo nombre de pipeline</h3>
   <p><code>ultraman run a b</code> se rechaza (código de salida 2) y no se envía nada. Un paso de CI que pasa varios nombres en un mismo comando falla igual.</p>
   <p><strong>Mientras tanto:</strong> Correlas con <code>--all</code>, dales un tag en común y usá <code>--tag</code>, o usá un comando por pipeline.</p>

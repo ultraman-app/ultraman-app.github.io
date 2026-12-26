@@ -24,13 +24,18 @@
   <p><a href="../">Back to Ultraman</a></p>
   <p><a href="es/" lang="es" hreflang="es">Español</a> · <a href="pt/" lang="pt" hreflang="pt">Português</a></p>
   <p>What we know is wrong in the published version, in the app or in its manual. We check the manual against the running app sentence by sentence.</p>
-  <p><small>Last updated: 2026-12-25</small></p>
+  <p><small>Last updated: 2026-12-26</small></p>
 
   <h2 id="progress">Where we are</h2>
   <p>We checked 2267 things our documentation says against the running app, and 322 did not hold. 101 of those hold now: we fixed the app or, where the sentence promised the wrong thing, the sentence. That is 5 of the 20 groups of work we split them into. 221 are left.</p>
-  <p>None of these fixes is in a published version yet: they come with the next one. Only some of what is left is described below, and a security problem usually waits here until its fix is out.</p>
+  <p>These fixes are in version 1.13.0. Only some of what is left is described below, and a security problem usually waits here until its fix is out.</p>
 
   <h2 id="open">Open</h2>
+  <h3 id="agent-guesses-secret">With auto-approve on, an agent can find out a short secret</h3>
+  <p>An agent is never shown your secrets, but it can try values, and some answers let it know when one is right. With auto-approve on it can try many with no card, so a four-digit code or an easy password can be found out. With auto-approve off you see each call first, but its card doesn’t say that the agent is trying values. A long random secret can’t be found this way in practice.</p>
+  <p><strong>Until then:</strong> If your vault holds a short or easy secret, turn auto-approve off and approve only pipelines you have read. If one may have been found out, change it where it was issued, for a long random one if you can.</p>
+  <p><small>In the app · Seen in 1.13.0 · Fix done, not in a published version yet</small></p>
+
   <h3 id="run-one-pipeline"><code>ultraman run</code> takes one pipeline name</h3>
   <p><code>ultraman run a b</code> is refused (exit code 2) and nothing is sent. A CI step that passes several names in one command fails the same way.</p>
   <p><strong>Until then:</strong> Run them with <code>--all</code>, give them a shared tag and use <code>--tag</code>, or use one command per pipeline.</p>
